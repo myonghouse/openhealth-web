@@ -1,0 +1,41 @@
+name: Quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Verify pinned Rust and npm sources
+        run: |
+          test "$(git -C imaging rev-parse HEAD)" = "$(git rev-parse HEAD:imaging)"
+          cargo metadata --manifest-path core/Cargo.toml --locked --format-version 1 > /dev/null
+          test -s imaging/public/atlas/z-anatomy-musculoskeletal.glb
+          test -s imaging/public/atlas/NOTICE.txt
+      - run: npm ci
+      - run: npm run build:imaging
+      - name: Verify the web client resolves the checked-out SDK
+        run: |
+          node --input-type=module <<'JS'
+          import { realpathSync } from "node:fs";
+          import assert from "node:assert/strict";
+          import { protocol } from "@openhealth/imaging/analysis";
+          assert.equal(realpathSync("node_modules/@openhealth/imaging"), realpathSync("imaging/sdk"));
+          assert.equal(protocol, "openhealth.dicom.ai/1");
+          JS
+          git diff --exit-code -- package-lock.json core/Cargo.lock

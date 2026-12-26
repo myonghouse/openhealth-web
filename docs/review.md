@@ -27,7 +27,7 @@ Calibrated outlines show area in mm². Otherwise the viewer reports pixel count.
 
 ## Shared engine
 
-[review.rs](https://github.com/myonghouse/openhealth-imaging/blob/main/src/review.rs) runs in the browser worker and Apple ImagingSession. Indices start at zero. The following JSON commands work after demo. The region uses pixel-edge coordinates and tests pixel centers. Use two opposing corners for rect or ellipse, or an ordered polygon with at most 256 points.
+[review.rs](https://github.com/myonghouse/openhealth-lib-imaging/blob/main/src/review.rs) runs in the browser worker and Apple ImagingSession. Indices start at zero. The following JSON commands work after demo. The region uses pixel-edge coordinates and tests pixel centers. Use two opposing corners for rect or ellipse, or an ordered polygon with at most 256 points.
 
 ```json
 {"op":"profile","series":0,"region":{"shape":"ellipse","points":[[55,88],[83,124]],"first":79,"last":81},"threshold":-100,"upper":200}

@@ -5,12 +5,12 @@
 - [PatientSearch](../src/patients/PatientSearch.tsx) keeps the draft field and text local. Only submitting or resetting changes the active query. [PatientList](../src/patients/PatientList.tsx) owns the table model. [PatientHeader](../src/patients/PatientHeader.tsx) owns source selection, navigation and help.
 - [JsonView](../src/components/JsonView.tsx) builds syntax spans when the JSON tab opens and reuses them while the text is unchanged. Resources over 100,000 characters display as plain text.
 - [RangeControl](../src/imaging/RangeControl.tsx) shares numeric input handling across image controls, the review heatmap and the anatomy atlas. A formatted readout and accessible label can differ from the numeric value and visible title.
-- [Rendering helpers](https://github.com/myonghouse/openhealth-imaging/blob/main/sdk/src/rendering.ts) share RGBA uploads and SVG coordinate conversion. Voxel selection stays just inside the last pixel. Contours can extend to the image boundary. [useRender](../src/imaging/useRender.ts) binds a canvas to the [frame renderer](https://github.com/myonghouse/openhealth-imaging/blob/main/sdk/src/frames.ts), which coalesces requests and hides stale slices until their replacement is ready. Preview images and viewports reuse canvas storage when dimensions match.
+- [Rendering helpers](https://github.com/myonghouse/openhealth-lib-imaging/blob/main/sdk/src/rendering.ts) share RGBA uploads and SVG coordinate conversion. Voxel selection stays just inside the last pixel. Contours can extend to the image boundary. [useRender](../src/imaging/useRender.ts) binds a canvas to the [frame renderer](https://github.com/myonghouse/openhealth-lib-imaging/blob/main/sdk/src/frames.ts), which coalesces requests and hides stale slices until their replacement is ready. Preview images and viewports reuse canvas storage when dimensions match.
 - Each plane's serialized render command includes its pixel dependencies. For example, MIP reacts to window changes and the mesh reacts to surface smoothing. Unmasked slices ignore density limits. Update [the regression cases](../tests/rendering.spec.ts) when introducing a new WASM display option.
 
 ## Imaging regression checks
 
-Use `npm run test:imaging` for the [library cases](https://github.com/myonghouse/openhealth-imaging/blob/main/sdk/test/library.test.mjs). Use `npm test` for the browser integration suite, including [series switching and interrupted edits](../tests/review-rounds.spec.ts) and [video and atlas controls](../tests/workstation.spec.ts).
+Use `npm run test:imaging` for the [library cases](https://github.com/myonghouse/openhealth-lib-imaging/blob/main/sdk/test/library.test.mjs). Use `npm test` for the browser integration suite, including [series switching and interrupted edits](../tests/review-rounds.spec.ts) and [video and atlas controls](../tests/workstation.spec.ts).
 
 | Interaction | Required behavior |
 | --- | --- |

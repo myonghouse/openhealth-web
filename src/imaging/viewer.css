@@ -1,0 +1,692 @@
+.iv {
+  --line: #253342;
+  --ink: #dce8f3;
+  --hint: #98adc1;
+  --mint: #55dfc8;
+  color-scheme: dark;
+  accent-color: var(--mint);
+  background: #080e15;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 520px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.iv
+  :is(
+    header,
+    footer,
+    .iv-header-actions,
+    .iv-toolbar,
+    .iv-tools,
+    nav,
+    .iv-cine,
+    .iv-pane-top,
+    .iv-pane-bottom,
+    .iv-views,
+    .iv-actions,
+    h2,
+    .iv-error
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iv :is(header, footer, .iv-toolbar, .iv-cine) {
+  padding: 0 20px;
+  background: #101a25;
+  flex: none;
+}
+.iv :is(header, .iv-toolbar) {
+  border-bottom: 1px solid var(--line);
+}
+.iv header {
+  height: 64px;
+  gap: 18px;
+}
+.iv header > a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.iv header > a svg + svg {
+  width: 27px;
+  height: 27px;
+  color: var(--mint);
+}
+.iv header > span {
+  padding-left: 18px;
+  border-left: 1px solid #395065;
+  color: var(--hint);
+}
+.iv-header-actions {
+  margin-left: auto;
+}
+.iv button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 7px;
+  border-radius: 7px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px 8px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.iv button:hover:not(:disabled),
+.iv nav {
+  background: #1e2b3b;
+}
+.iv button[aria-pressed="true"] {
+  color: var(--mint);
+  background: #163e40;
+}
+.iv button:disabled {
+  opacity: 0.33;
+}
+.iv :is(button, a, h2) svg {
+  width: 17px;
+  height: 17px;
+}
+.iv .iv-header-actions button[data-slot="button"] {
+  background: var(--mint);
+  color: #062325;
+  padding: 0 15px;
+  font-weight: 650;
+}
+.iv .iv-header-actions button[data-slot="button"]:hover {
+  background: #82f1dc;
+}
+.iv-toolbar {
+  min-height: 56px;
+  justify-content: space-between;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.iv nav {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 9px;
+}
+.iv nav button {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+.iv nav button[aria-pressed="true"] {
+  background: #354658;
+  color: #fff;
+  box-shadow: 0 1px 3px #0004;
+}
+.iv-tools {
+  gap: 3px !important;
+}
+.iv-tools button svg {
+  width: 18px;
+  height: 18px;
+}
+.iv-tools i {
+  height: 20px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 6px;
+}
+.iv-main,
+.iv-loading {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.iv-loading {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.iv-stage,
+.iv-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.iv-stage {
+  flex: 1;
+}
+.iv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 7px;
+  padding: 8px;
+  min-height: 0;
+  flex: 1;
+}
+.iv-n1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.iv-pane {
+  background: #020508;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.iv-pane:hover {
+  border-color: #43747a;
+}
+.iv-pane-top,
+.iv-pane-bottom {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.iv-pane-top strong {
+  font-size: 12px;
+  background: #143537;
+  color: var(--mint);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.iv-pane-top span,
+.iv-pane-bottom span {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--hint);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.iv-pane-top span {
+  margin-left: auto;
+}
+.iv-pane-top button {
+  min-height: 25px;
+  min-width: 25px;
+  padding: 3px;
+  color: var(--hint);
+}
+.iv-space {
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+  cursor: crosshair;
+  overscroll-behavior: contain;
+}
+.iv-image {
+  position: relative;
+  pointer-events: none;
+}
+.iv-image canvas,
+.iv-image svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.iv-space small {
+  position: absolute;
+  font:
+    500 12px ui-monospace,
+    monospace;
+  color: #9fbbcc;
+  text-shadow: 0 1px 4px #000;
+}
+.iv-top {
+  top: 4px;
+}
+.iv-bottom {
+  bottom: 4px;
+}
+.iv-left {
+  left: 9px;
+}
+.iv-right {
+  right: 9px;
+}
+.iv-pane-bottom {
+  justify-content: space-between;
+  gap: 15px !important;
+  color: var(--hint);
+}
+.iv input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+  min-width: 15px;
+  height: 4px;
+  margin: 8px 0;
+  accent-color: #4ed5bf;
+}
+.iv-cine {
+  height: 53px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.iv-cine span {
+  margin-left: 12px;
+  color: var(--hint);
+}
+.iv-cine label,
+.iv h2 label,
+.iv h2 em,
+.iv h2 button {
+  margin-left: auto;
+  color: var(--hint);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.iv input[type="checkbox"] {
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.iv select {
+  border: 1px solid #2e4152;
+  border-radius: 7px;
+  background: #192634;
+  color: var(--ink);
+  padding: 6px 8px;
+  max-width: 100%;
+  font-size: 13px;
+  outline-offset: 1px;
+}
+.iv aside {
+  width: 290px;
+  overflow: auto;
+  background: #111c28;
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.iv aside section {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 19px;
+}
+.iv h2 {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0 0 11px;
+  letter-spacing: -0.015em;
+}
+.iv h2 > svg {
+  color: var(--mint);
+}
+.iv aside select {
+  width: 100%;
+  height: 34px;
+}
+.iv aside p,
+.iv summary {
+  font-size: 12px;
+  color: var(--hint);
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.iv summary {
+  cursor: pointer;
+  color: #b2c5d6;
+}
+.iv-range {
+  display: block;
+  font-size: 13px;
+  color: #c1cddd;
+  margin-top: 10px;
+}
+.iv-range span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.iv-range output {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--mint);
+}
+.iv .iv-views {
+  gap: 3px;
+}
+.iv-views button,
+.iv-actions button {
+  font-size: 12px;
+  flex: 1;
+  padding: 5px 4px;
+  min-height: 29px;
+  min-width: 0;
+  background: #203040;
+  border: 1px solid #2e4050;
+}
+.iv-actions {
+  margin-top: 13px;
+}
+.iv-actions button {
+  font-size: 13px;
+  min-height: 34px;
+}
+.iv-actions svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+.iv .iv-note {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 13px;
+}
+.iv-stats {
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.7;
+}
+.iv-stats div {
+  height: 38px;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+}
+.iv-stats i {
+  background: #339f95;
+  flex: 1;
+  border-radius: 2px;
+}
+.iv footer {
+  justify-content: space-between;
+  height: 31px;
+  font-size: 12px;
+  color: var(--hint);
+  border-top: 1px solid var(--line);
+}
+.iv footer i {
+  display: inline-block;
+  background: var(--mint);
+  height: 6px;
+  width: 6px;
+  border-radius: 100%;
+  margin: 0 7px 2px 0;
+}
+.iv-error {
+  background: #4b2926;
+  color: #ffe3d0;
+  justify-content: center;
+  padding: 4px 14px;
+}
+@media (max-width: 1050px) {
+  .iv .iv-toolbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px;
+    gap: 5px;
+  }
+  .iv aside {
+    width: 246px;
+  }
+  .iv-cine span {
+    display: none;
+  }
+  .iv aside section {
+    padding: 14px;
+  }
+  .iv .iv-n2 {
+    grid-template-columns: 1fr;
+  }
+  .iv-pane-top,
+  .iv-pane-bottom {
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 760px) {
+  .iv {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .iv .iv-main {
+    flex-direction: column;
+  }
+  .iv header,
+  .iv footer,
+  .iv .iv-cine {
+    padding: 0 9px;
+    gap: 3px;
+  }
+  .iv header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 52px;
+    padding: 6px 8px;
+  }
+  .iv header > a {
+    font-size: 15px;
+    gap: 4px;
+  }
+  .iv header > a svg + svg,
+  .iv header > span,
+  .iv-header-actions span,
+  .iv-header-actions button:last-child {
+    display: none;
+  }
+  .iv .iv-header-actions {
+    gap: 2px;
+    font-size: 12px;
+  }
+  .iv .iv-header-actions button {
+    padding: 4px;
+    gap: 4px;
+  }
+  .iv .iv-header-actions button[data-slot="button"] {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .iv .iv-toolbar {
+    display: block;
+    padding: 5px 7px;
+  }
+  .iv nav {
+    justify-content: space-evenly;
+  }
+  .iv nav button {
+    padding: 5px 9px;
+  }
+  .iv .iv-tools {
+    overflow: auto;
+    scrollbar-width: thin;
+    margin-top: 5px;
+  }
+  .iv-stage {
+    flex: none;
+    height: clamp(550px, 80dvh, 900px);
+  }
+  .iv aside {
+    width: auto;
+    border-left: 0;
+  }
+  .iv-grid {
+    padding: 4px;
+    gap: 4px;
+  }
+  .iv .iv-n4 .iv-pane-top {
+    font-size: 0;
+    gap: 2px;
+  }
+  .iv .iv-n4 .iv-pane-bottom {
+    gap: 3px !important;
+  }
+  .iv .iv-n4 .iv-pane-bottom span {
+    font-size: 10px;
+  }
+  .iv .iv-n4 .iv-pane-bottom span:last-child {
+    display: none;
+  }
+  .iv footer {
+    font-size: 10px;
+  }
+  .iv .iv-cine label {
+    font-size: 11px;
+  }
+  .iv .iv-cine select {
+    padding: 5px;
+  }
+  .iv-loading {
+    min-height: 65dvh;
+  }
+}
+@media (max-width: 760px) {
+  .iv nav button {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  .iv nav {
+    overflow-x: auto;
+    justify-content: space-between;
+  }
+}
+.iv-archive {
+  margin: auto;
+  width: min(92vw, 500px);
+  max-height: 75dvh;
+  overflow: auto;
+  border-radius: 16px;
+  background: #12202f;
+  color: #ddebf8;
+  border: 1px solid #324455;
+  padding: 20px;
+}
+.iv-archive::backdrop {
+  background: #030b17b0;
+}
+.iv-archive h2 button {
+  margin-left: auto;
+}
+.iv-archive form {
+  display: flex;
+  gap: 6px;
+}
+.iv-archive input {
+  min-width: 0;
+  flex: 1;
+  background: #0b1622;
+  padding: 9px;
+  border-radius: 8px;
+}
+.iv-archive button {
+  background: #264057;
+}
+.iv-archive p {
+  margin: 14px 0;
+  font-size: 13px;
+  color: #afc4da;
+}
+.iv-archive hr {
+  margin-top: 20px;
+}
+.iv-archive .iv-remote {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  .iv .iv-header-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .iv header {
+    justify-content: center;
+  }
+  .iv .iv-header-actions {
+    margin: auto;
+  }
+}
+:is(.iv-model, .iv-analysis-file) {
+  display: block;
+  margin: 10px 0;
+  font-size: 12px;
+  color: var(--hint);
+}
+:is(.iv-model, .iv-analysis-file) input {
+  display: block;
+  width: 100%;
+  padding: 5px;
+  background: #223042;
+  border-radius: 6px;
+}
+:is(.iv-model, .iv-analysis-file) input::file-selector-button {
+  cursor: pointer;
+  margin-right: 8px;
+  color: var(--mint);
+}
+.iv aside details select {
+  margin: 10px 0;
+}
+.iv .iv-modality {
+  background: #10222c;
+  border-left: 2px solid #3bbfac;
+  display: grid;
+  gap: 9px;
+}
+.iv .iv-modality h2,
+.iv .iv-modality p,
+.iv .iv-modality .iv-actions {
+  margin: 0;
+}
+.iv .iv-modality label {
+  font-size: 13px;
+  color: #bccfd9;
+}
+.iv .iv-modality select {
+  margin-top: 5px;
+  width: 100%;
+  min-width: 0;
+}
+.iv .iv-modality button {
+  border: 1px solid #32515c;
+  font-size: 12px;
+}
+.iv-hot-scale {
+  height: 7px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #000, #f00, #ff0, #fff);
+}
+.iv-hot-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.iv .iv-hot-values input {
+  min-width: 0;
+  width: 100%;
+  background: #101c26;
+  border: 1px solid #395362;
+  border-radius: 4px;
+  padding: 6px;
+}
+.iv-exchange {
+  border-block: 1px solid #344657;
+  margin: 14px 0;
+  padding: 12px 0;
+}
+.iv-exchange > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  min-height: 32px;
+}
+.iv-exchange > button svg {
+  width: 15px;
+}

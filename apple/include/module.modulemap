@@ -1,0 +1,4 @@
+module COpenHealthCore {
+  header "OpenHealth.h"
+  export *
+}

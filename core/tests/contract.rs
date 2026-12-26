@@ -1,0 +1,102 @@
+use openhealth_core::PatientIndex;
+use serde_json::{json, Value};
+
+fn call(index: &mut PatientIndex, command: Value, input: Value) -> Value {
+    serde_json::from_str(&index.execute(&command.to_string(), &serde_json::to_vec(&input).unwrap()))
+        .unwrap()
+}
+fn load(index: &mut PatientIndex, entries: Value) -> Value {
+    call(
+        index,
+        json!({"op":"load"}),
+        json!({"resourceType":"Bundle","type":"searchset","entry":entries}),
+    )
+}
+fn page(index: &mut PatientIndex, field: &str, q: &str, offset: usize, desc: bool) -> Value {
+    call(
+        index,
+        json!({"op":"page","field":field,"query":q,"offset":offset,"limit":1,"descending":desc}),
+        Value::Null,
+    )["data"]
+        .take()
+}
+#[test]
+fn sorts_and_pages_while_retaining_all_names_and_identifiers() {
+    let mut i = PatientIndex::new();
+    let entries = json!([
+      {"resource":{"resourceType":"Patient","id":"z"}},
+      {"resource":{"resourceType":"Patient","id":"b","name":[{"given":["Test"],"family":"Person"}]}},
+      {"resource":{"resourceType":"Patient","id":"a","name":[{"text":"Alias"},{"text":"A","use":"official"}],
+        "identifier":[{"value":"1","system":"other"},{"value":"2","system":"https://openhealth.myong.us/id/patient"}]}},
+      {"search":{"mode":"include"},"resource":{"resourceType":"Organization"}}
+    ]);
+    assert_eq!(load(&mut i, entries)["data"]["loaded"], 3);
+    assert_eq!(page(&mut i, "name", "", 0, false)["rows"][0]["name"], "A");
+    assert_eq!(
+        page(&mut i, "name", "", 1, true)["rows"][0]["name"],
+        "Test Person"
+    );
+    assert_eq!(page(&mut i, "name", "", 2, false)["rows"][0]["id"], "z");
+    assert_eq!(
+        page(&mut i, "name", "ALIAS", 0, false)["rows"][0]["identifier"],
+        "2"
+    );
+    assert_eq!(page(&mut i, "identifier", "other|1", 0, false)["count"], 1);
+    assert_eq!(page(&mut i, "id", "a", 1, false)["rows"], json!([]));
+    assert_eq!(page(&mut i, "id", "x", 0, true)["count"], 0);
+    assert_eq!(page(&mut i, "name", "", 999, true)["rows"], json!([]));
+}
+#[test]
+fn empty_hapi_bundle_and_safe_operation_outcome() {
+    let mut i = PatientIndex::new();
+    let empty = json!({"resourceType":"Bundle","type":"searchset","total":0});
+    assert_eq!(
+        call(&mut i, json!({"op":"load"}), empty)["data"]["loaded"],
+        0
+    );
+    let outcome = json!({"resourceType":"OperationOutcome","issue":[{"code":"not-found","diagnostics":"redacted"}]});
+    assert_eq!(
+        call(&mut i, json!({"op":"inspect","id":"a"}), outcome),
+        json!({"error":"not_found"})
+    );
+}
+#[test]
+fn failed_load_clears_prior_index_and_rejects_duplicates() {
+    let mut i = PatientIndex::new();
+    let entry = json!({"resource":{"resourceType":"Patient","id":"test"}});
+    load(&mut i, json!([entry]));
+    assert_eq!(load(&mut i, json!([entry, entry]))["error"], "duplicate_id");
+    assert_eq!(
+        call(&mut i, json!({"op":"detail","id":"test"}), Value::Null)["error"],
+        "not_found"
+    );
+    assert_eq!(
+        load(
+            &mut i,
+            json!([{"resource":{"resourceType":"Patient","id":".."}}])
+        )["error"],
+        "invalid_id"
+    );
+    assert_eq!(
+        load(&mut i, json!([{"resource":{"resourceType":"Observation"}}]))["error"],
+        "invalid_patient"
+    );
+}
+#[test]
+fn read_checks_identity_and_preserves_extensions() {
+    let mut i = PatientIndex::new();
+    let patient = json!({"resourceType":"Patient","id":"p","extension":[{"url":"urn:test","valueString":"예시"}]});
+    assert_eq!(
+        call(
+            &mut i,
+            json!({"op":"inspect","id":"other"}),
+            patient.clone()
+        )["error"],
+        "id_mismatch"
+    );
+    let result = call(&mut i, json!({"op":"inspect","id":"p"}), patient.clone());
+    assert_eq!(
+        serde_json::from_str::<Value>(result["data"]["json"].as_str().unwrap()).unwrap(),
+        patient
+    );
+}

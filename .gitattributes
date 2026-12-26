@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.onnx binary
+*.glb binary
+*.png binary
+*.jls binary
+*.j2k binary
+*.mp4 binary

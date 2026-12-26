@@ -1,0 +1,222 @@
+.iv .ws-rail {
+  width: 152px;
+  flex: none;
+  padding: 12px 10px;
+  overflow: auto;
+  background: #0e1823;
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.ws-rail h2,
+.ws-rail strong,
+.ws-bookmarks,
+.ws-bookmarks > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ws-rail h2 {
+  font-size: 13px;
+  padding: 4px 4px 13px;
+  color: #c0d1e0;
+}
+.ws-rail em,
+.ws-rail small {
+  margin-left: auto;
+  font-size: 11px;
+  font-style: normal;
+  color: #97b3c5;
+  font-weight: 500;
+}
+.iv .ws-rail button {
+  display: block;
+  width: 100%;
+  padding: 5px 5px 7px;
+  margin: 0 0 10px;
+  background: #121f2a;
+  border: 1px solid #2b4152;
+  border-radius: 9px;
+  text-align: left;
+  color: #dae7ee;
+}
+.iv .ws-rail button:hover {
+  border-color: #537185;
+}
+.iv .ws-rail button[aria-current="true"] {
+  border-color: #54daca;
+  background: #133331;
+  color: var(--mint);
+}
+.ws-rail button > div {
+  container-type: size;
+  height: 83px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: #03080e;
+  overflow: hidden;
+}
+.ws-rail strong {
+  font-size: 13px;
+  margin: 6px 3px 2px;
+}
+.ws-rail button span {
+  font-size: 11px;
+  margin: 0 3px;
+  color: #aec3d1;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iv .ws-bookmarks {
+  padding: 4px 12px;
+  background: #0f1924;
+  border-top: 1px solid var(--line);
+  overflow-x: auto;
+  flex: none;
+  font-size: 12px;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.iv .ws-bookmarks button {
+  white-space: nowrap;
+  min-height: 27px;
+  font-size: 12px;
+  padding: 4px 8px;
+  background: #192938;
+  border: 1px solid #263847;
+  color: #c8dbe6;
+}
+.iv .ws-bookmarks button[aria-pressed="true"] {
+  background: #143d3a;
+  color: var(--mint);
+  border-color: #31746d;
+}
+.ws-bookmarks > div {
+  margin-left: auto;
+}
+.ws-bookmarks time {
+  font-variant-numeric: tabular-nums;
+  color: #b5d3e0;
+}
+.ws-video video {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: black;
+  object-fit: contain;
+}
+.ws-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  background: #19433e;
+  font-size: 13px;
+}
+@media (max-width: 1120px) {
+  .iv .ws-rail {
+    width: 120px;
+    padding: 8px;
+  }
+  .ws-rail button > div {
+    height: 68px;
+  }
+}
+@media (max-width: 960px) {
+  .iv .ws-rail {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .ws-bookmarks time {
+    display: none;
+  }
+  .iv .ws-bookmarks {
+    padding: 5px;
+    gap: 4px;
+  }
+  .iv .ws-bookmarks button {
+    min-height: 34px;
+  }
+}
+@media (max-width: 760px) {
+  .iv:not(.atlas):not(:has(.rv)) header {
+    justify-content: space-between;
+    padding: 7px 10px;
+    gap: 0 4px;
+  }
+  .iv:not(.atlas):not(:has(.rv)) header > .iv-header-actions {
+    display: contents;
+  }
+  .iv:not(.atlas):not(:has(.rv)) header > a {
+    order: -4;
+    margin-right: auto;
+  }
+  .iv:not(.atlas):not(:has(.rv)) header button.ws-folder {
+    order: -3;
+    margin-right: 5px;
+  }
+  .iv:not(.atlas):not(:has(.rv))
+    header
+    .iv-header-actions
+    > button[data-slot="button"] {
+    order: -2;
+  }
+  .iv:not(.atlas):not(:has(.rv)) header::after {
+    content: "";
+    flex-basis: 100%;
+    height: 5px;
+    order: -1;
+  }
+  .iv:not(.atlas) header .iv-header-actions > :is(button, a) {
+    font-size: 12px;
+    min-height: 32px;
+  }
+  .iv:not(.atlas) .iv-stage {
+    height: clamp(440px, calc(100dvh - 198px), 920px);
+  }
+  .iv:not(.atlas) .iv-stage:has(.iv-n4) {
+    min-height: 575px;
+  }
+}
+.ws-quality,
+.ws-quality label,
+.ws-angle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 12px;
+}
+.ws-quality {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.iv .ws-quality select {
+  width: auto;
+  min-width: 68px;
+  margin: 0;
+}
+.iv .ws-quality button,
+.iv .ws-angle button {
+  font-size: 12px;
+  min-height: 30px;
+}
+.iv .ws-quality button {
+  background: #203040;
+}
+.ws-angle {
+  margin-top: 5px;
+}
+.ws-angle button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+.iv-pane-top button:disabled {
+  opacity: 0.4;
+  cursor: wait;
+}

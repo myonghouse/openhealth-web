@@ -1,0 +1,32 @@
+[package]
+name = "openhealth-imaging"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib","rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10.9"
+dicom-object = "0.10.1"
+dicom-core = "0.10.1"
+glam = "0.34.3"
+rust-j2k = "0.6.0"
+pure_jpegls = {version = "4.1.0",default-features=false}
+dicom-pixeldata = {version = "0.10.1", default-features = false, features = ["native"] }
+zip = {version = "2.6.1", default-features=false, features=["deflate"]}
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = "debuginfo"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

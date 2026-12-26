@@ -1,0 +1,87 @@
+import {
+  createBrowserHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
+import { tr, useLocale } from "./i18n";
+
+const Patients = lazy(() => import("./App"));
+const Viewer = lazy(() => import("./imaging/Viewer"));
+const Atlas = lazy(() => import("./anatomy/Atlas"));
+
+function screen(title: string, Component: ComponentType) {
+  return function Screen() {
+    const language = useLocale();
+    useEffect(() => {
+      document.title = tr(title) + " · OpenHealth";
+    }, [language]);
+    return (
+      <Suspense fallback={<p role="status">{tr("화면 준비 중…")}</p>}>
+        <Component />
+      </Suspense>
+    );
+  };
+}
+const root = createRootRoute();
+const routeTree = root.addChildren([
+  createRoute({
+    getParentRoute: () => root,
+    path: "/",
+    component: screen("환자 탐색", Patients),
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/imaging",
+    component: screen("의료 영상", Viewer),
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/anatomy",
+    component: screen("3D 해부학", Atlas),
+  }),
+]);
+
+// Existing bookmarks and the OIDC return route use #imaging and #anatomy.
+// Only public screen names belong in browser history, never search or study state.
+function makeRouter() {
+  const history = createBrowserHistory({
+    parseLocation: () => {
+      const pathname =
+        location.hash === "#imaging"
+          ? "/imaging"
+          : location.hash === "#anatomy"
+            ? "/anatomy"
+            : "/";
+      return {
+        pathname,
+        href: pathname,
+        search: "",
+        hash: "",
+        state: window.history.state,
+      };
+    },
+    createHref: (path) =>
+      location.pathname + (path === "/" ? "" : "#" + path.slice(1)),
+  });
+  return createRouter({
+    routeTree,
+    history,
+    defaultPreload: false,
+    defaultPendingMs: 0,
+  });
+}
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof makeRouter>;
+  }
+}
+
+// The auth gate mounts this only after consuming callback parameters.
+export function Routes() {
+  const [router] = useState(makeRouter);
+  useEffect(() => () => router.history.destroy(), [router]);
+  return <RouterProvider router={router} />;
+}

@@ -1,0 +1,17 @@
+Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0
+https://github.com/Z-Anatomy/Models-of-human-anatomy
+https://creativecommons.org/licenses/by-sa/4.0/
+
+BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+The musculoskeletal geometry is a selection from the Z-Anatomy atlas exported
+to glTF Binary using Blender. Credits include Gauthier Kervyn (design, 3D
+and anatomy), Marcin Zielinski (Blender tools) and Kousaku Okubo (original
+BodyParts3D model). Full upstream credits and licensing terms are at
+https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/master/License.txt
+
+The GLB adaptation and its rendered illustrations in this project are
+provided under CC BY-SA 4.0. The software is distributed separately.
+The reference model is educational and is independent of patient scans.

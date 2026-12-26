@@ -207,7 +207,7 @@ test("PKCE login, memory-only grant, FHIR, PACS and sign out", async ({
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.locator(".oh-access")).toBeVisible();
   await expect(page.locator(".iv")).toHaveCount(0);
-  expect(seen.logout).toBe(oidc ? 1 : 0);
+  await expect.poll(() => seen.logout).toBe(oidc ? 1 : 0);
 });
 test("returns to the original imaging route without a patient query", async ({
   page,

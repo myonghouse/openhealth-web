@@ -1,3 +1,4 @@
+import { fhirBytes } from "./lib/fhir";
 import init, { PatientIndex } from "./wasm/health";
 import { sampleBundle } from "./sample";
 import {
@@ -14,56 +15,10 @@ const ready = init()
   .catch(() => null);
 // A source change tears down this worker, including its entire WASM instance.
 let sampleLoaded = false;
-const limit = 16 * 1024 * 1024;
 let current: { seq: number; controller: AbortController } | undefined;
 
-async function request(path: string, signal: AbortSignal, access?: string) {
-  const response = await fetch("/api/fhir/Patient" + path, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-    credentials: access ? "omit" : "same-origin",
-    cache: "no-store",
-    redirect: "error",
-    referrerPolicy: "no-referrer",
-    headers: {
-      Accept: "application/fhir+json",
-      ...(access ? { Authorization: "Bearer " + access } : {}),
-    },
-  });
-  if (response.status === 401) throw new Error("unauthorized");
-  if (response.status === 403) throw new Error("denied");
-  if (response.status === 404) throw new Error("not_found");
-  if (!response.ok) throw new Error("http_" + response.status);
-  const mime = response.headers
-    .get("content-type")
-    ?.split(";")[0]
-    .trim()
-    .toLowerCase();
-  if (
-    !response.body ||
-    !["application/fhir+json", "application/json"].includes(mime ?? "")
-  )
-    throw new Error("invalid_response");
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) {
-      await reader.cancel();
-      throw new Error("too_large");
-    }
-    chunks.push(value);
-  }
-  const payload = new Uint8Array(size);
-  let at = 0;
-  for (const chunk of chunks) {
-    payload.set(chunk, at);
-    at += chunk.length;
-  }
-  return payload;
-}
+const request = (path: string, signal: AbortSignal, access?: string) =>
+  fhirBytes("Patient" + path, signal, access);
 
 async function run(
   source: Source,

@@ -29,7 +29,8 @@ const errorLabels: Record<string, string> = {
 
 export default function App() {
   const [source, setSource] = useState<Source>(
-    import.meta.env.MODE === "demo" ||
+    import.meta.env.VITE_PUBLIC_DEMO === "true" ||
+      import.meta.env.MODE === "demo" ||
       import.meta.env.VITE_DATA_SOURCE === "sample"
       ? "sample"
       : "api",

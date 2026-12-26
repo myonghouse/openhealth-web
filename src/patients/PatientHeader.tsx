@@ -51,6 +51,9 @@ export function PatientHeader({
           OpenHealth
         </div>
         <div className="flex items-center gap-3">
+          <Link to="/emr" className="font-semibold text-teal-800 text-sm">
+            EMR
+          </Link>
           <Link
             to="/imaging"
             aria-label={tr("의료 영상")}
@@ -69,7 +72,11 @@ export function PatientHeader({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
-              {(["api", "sample"] as const).map((s) => (
+              {(
+                (import.meta.env.VITE_PUBLIC_DEMO === "true"
+                  ? ["sample"]
+                  : ["api", "sample"]) as Source[]
+              ).map((s) => (
                 <DropdownMenuItem key={s} onSelect={() => change(s)}>
                   {s === "api" ? <Server /> : <Database />}
                   {tr(sources[s])}

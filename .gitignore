@@ -32,3 +32,5 @@ __pycache__/
 *.key
 *.p12
 *.mobileprovision
+
+/dist-public/

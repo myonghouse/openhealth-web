@@ -9,6 +9,7 @@ import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { tr, useLocale } from "./i18n";
 
 const Patients = lazy(() => import("./App"));
+const Emr = lazy(() => import("./emr/Emr"));
 const Viewer = lazy(() => import("./imaging/Viewer"));
 const Atlas = lazy(() => import("./anatomy/Atlas"));
 
@@ -34,6 +35,11 @@ const routeTree = root.addChildren([
   }),
   createRoute({
     getParentRoute: () => root,
+    path: "/emr",
+    component: screen("EMR", Emr),
+  }),
+  createRoute({
+    getParentRoute: () => root,
     path: "/imaging",
     component: screen("의료 영상", Viewer),
   }),
@@ -50,11 +56,14 @@ function makeRouter() {
   const history = createBrowserHistory({
     parseLocation: () => {
       const pathname =
-        location.hash === "#imaging"
-          ? "/imaging"
-          : location.hash === "#anatomy"
-            ? "/anatomy"
-            : "/";
+        location.hash === "#emr" ||
+        (!location.hash && import.meta.env.VITE_PUBLIC_DEMO === "true")
+          ? "/emr"
+          : location.hash === "#imaging"
+            ? "/imaging"
+            : location.hash === "#anatomy"
+              ? "/anatomy"
+              : "/";
       return {
         pathname,
         href: pathname,
@@ -64,7 +73,12 @@ function makeRouter() {
       };
     },
     createHref: (path) =>
-      location.pathname + (path === "/" ? "" : "#" + path.slice(1)),
+      location.pathname +
+      (path === "/"
+        ? import.meta.env.VITE_PUBLIC_DEMO === "true"
+          ? "#patients"
+          : ""
+        : "#" + path.slice(1)),
   });
   return createRouter({
     routeTree,

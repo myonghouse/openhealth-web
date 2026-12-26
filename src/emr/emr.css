@@ -1,0 +1,588 @@
+.emr {
+  --rule: #dee6ed;
+  --muted: #596c80;
+  --ink: #0c746a;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: #f4f7fa;
+  font-size: 14px;
+  overflow: hidden;
+  color: #172e42;
+}
+.emr svg {
+  width: 17px;
+  height: 17px;
+}
+.emr-bar,
+.emr-brand,
+.emr-bar nav,
+.emr-bar nav a,
+.emr-banner,
+.emr-right,
+.emr-nav,
+.emr-nav button,
+.emr-filter,
+.emr-allergy,
+.emr-card h3 button,
+.emr-metrics span,
+.emr-center {
+  display: flex;
+  align-items: center;
+}
+.emr-bar {
+  gap: 24px;
+  min-height: 65px;
+  padding: 0 26px;
+  border-bottom: 1px solid var(--rule);
+  background: white;
+}
+.emr-brand {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  gap: 6px;
+}
+.emr-brand strong {
+  color: var(--ink);
+  font-weight: 540;
+}
+.emr-brand svg {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  margin-right: 5px;
+}
+.emr-bar nav {
+  gap: 22px;
+  margin-left: 28px;
+}
+.emr-bar nav a {
+  gap: 8px;
+  font-weight: 570;
+  color: var(--muted);
+}
+.emr-bar nav a:hover {
+  color: var(--ink);
+}
+.emr-source {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 620;
+}
+.emr-source select,
+.emr-source span {
+  background: #e8f5f2;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.emr-layout {
+  display: grid;
+  grid-template-columns: clamp(328px, 26vw, 392px) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.emr aside {
+  background: white;
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+.emr-search {
+  padding: 19px 14px 6px;
+}
+.emr .search {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 4px;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 10px;
+}
+.emr .field select {
+  width: 80px;
+  font-size: 13px;
+  padding: 6px 20px 6px 7px;
+}
+.emr .field svg {
+  width: 12px;
+  right: 4px;
+}
+.emr .query {
+  gap: 4px;
+}
+.emr .query > svg {
+  display: none;
+}
+.emr .query::before {
+  height: 17px;
+  margin-right: 4px;
+}
+.emr .query input {
+  font-size: 13px;
+  min-width: 0;
+  height: 33px;
+}
+.emr .query button {
+  width: 22px;
+}
+.emr .search .submit {
+  width: auto;
+  height: 34px;
+  font-size: 13px;
+  padding: 0 12px;
+  border-radius: 7px;
+}
+.emr .directory {
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  flex: 1;
+  min-height: 345px;
+}
+.emr .rows {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 4px 8px;
+}
+.emr .list-head,
+.emr .pagination {
+  padding: 13px 18px;
+  min-height: 0;
+}
+.emr .list-head h2 {
+  font-size: 15px;
+}
+.emr .patient {
+  padding: 11px 10px;
+  border-radius: 9px;
+  border: none;
+  min-height: 66px;
+}
+.emr .patient[aria-pressed="true"] {
+  background: #e5f4f2;
+  box-shadow: inset 3px 0 var(--ink);
+}
+.emr .patient .avatar {
+  height: 36px;
+  width: 36px;
+  font-size: 15px;
+}
+.emr .patient strong {
+  font-size: 15px;
+}
+.emr .patient .sex,
+.emr .patient small {
+  font-size: 12px;
+}
+.emr-record {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.emr .emr-back {
+  display: none;
+}
+.emr-banner {
+  background: white;
+  padding: 23px 30px 17px;
+  gap: 15px;
+}
+.emr-banner .avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 21px;
+}
+.emr-banner h1 {
+  font-size: 24px;
+  line-height: 1.28;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.emr-banner p,
+.emr-muted,
+.emr small,
+.emr-right {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.emr-right {
+  margin-left: auto;
+  gap: 13px;
+  white-space: nowrap;
+}
+.emr-nav {
+  padding: 0 28px;
+  gap: 22px;
+  background: white;
+  border-bottom: 1px solid var(--rule);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  flex-shrink: 0;
+}
+.emr-nav button {
+  padding: 12px 0;
+  white-space: nowrap;
+  gap: 6px;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  font-weight: 580;
+}
+.emr-nav button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+  font-weight: 700;
+}
+.emr-nav button:hover,
+.emr-card h3 button:hover {
+  color: var(--ink);
+}
+.emr-body {
+  padding: 22px 28px 40px;
+  overflow: auto;
+  flex: 1;
+}
+.emr-allergy,
+.emr-alert {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--rule);
+  padding: 12px 16px;
+  border-radius: 10px;
+  gap: 10px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+.emr-allergy.listed,
+.emr-alert {
+  color: #86470e;
+  background: #fff6e6;
+  border-color: #f6dfb9;
+}
+.emr-alert {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.emr-alert button {
+  text-decoration: underline;
+}
+.emr-allergy svg:last-child {
+  margin-left: auto;
+}
+.emr-grid,
+.emr-metrics {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+}
+.emr-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  margin-bottom: 16px;
+}
+.emr-card,
+.emr-metrics button {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px #1e3c5504;
+}
+.emr-metrics button {
+  padding: 16px 19px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.emr-metrics span {
+  gap: 7px;
+  color: var(--ink);
+  font-weight: 620;
+}
+.emr-metrics strong {
+  font-size: 23px;
+  display: block;
+  letter-spacing: -0.6px;
+  margin: 6px 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+.emr-card {
+  margin-bottom: 16px;
+}
+.emr-card h3 button {
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px 18px 10px;
+  font-size: 16px;
+}
+.emr-card h3 svg,
+.emr-event > svg {
+  color: #788b9c;
+}
+.emr-muted {
+  padding: 18px;
+}
+.emr-event {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1.3fr) minmax(75px, 1fr) 14px;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid #edf1f5;
+}
+.emr-event:last-child {
+  border: none;
+}
+.emr-event:hover,
+.emr-metrics button:hover {
+  background: #f3fbfa;
+}
+.emr-event span:nth-child(3) {
+  text-align: right;
+}
+.emr-event small,
+.emr-event b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.emr-event b {
+  font-weight: 610;
+}
+.emr-event small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.emr-symbol {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  background: #e4f4f0;
+  color: #047b70;
+  border-radius: 9px;
+}
+.emr-symbol.Observation,
+.emr-symbol.AllergyIntolerance {
+  color: #a84354;
+  background: #ffedf1;
+}
+.emr-symbol.MedicationRequest,
+.emr-symbol.DiagnosticReport {
+  color: #5655a5;
+  background: #efefff;
+}
+.emr-filter {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.emr-filter input {
+  margin-left: auto;
+  border: 1px solid var(--rule);
+  background: white;
+  border-radius: 9px;
+  padding: 8px 11px;
+  max-width: 100%;
+}
+.emr-filter a {
+  color: var(--ink);
+}
+.emr-center {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-height: 215px;
+  flex: 1;
+  color: var(--muted);
+}
+.emr-json pre {
+  font: 12px/1.65 monospace;
+  overflow: auto;
+  max-height: 55dvh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f5f8fa;
+  padding: 16px;
+  border-radius: 10px;
+}
+.emr-profile {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid var(--rule);
+}
+@media (max-width: 1120px) {
+  .emr-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .emr-body {
+    padding: 16px;
+  }
+  .emr-nav,
+  .emr-banner {
+    padding-inline: 18px;
+  }
+  .emr-bar nav {
+    margin: 0;
+  }
+}
+@media (max-width: 810px) {
+  .emr-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .emr-record,
+  .emr aside {
+    flex: 1;
+  }
+  .emr-layout:not(.has-patient) .emr-record,
+  .emr-layout.has-patient aside {
+    display: none;
+  }
+  .emr-bar {
+    gap: 9px;
+    flex-wrap: wrap;
+    padding: 11px 14px;
+  }
+  .emr-brand {
+    font-size: 16px;
+  }
+  .emr-brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .emr-bar nav {
+    order: 4;
+    width: 100%;
+    font-size: 13px;
+  }
+  .emr-source select,
+  .emr-source span {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .emr .emr-back {
+    display: flex;
+    align-self: flex-start;
+    margin-left: 7px;
+  }
+  .emr-banner {
+    padding: 10px 13px;
+    gap: 10px;
+  }
+  .emr-banner .avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+  .emr-banner h1 {
+    font-size: 19px;
+  }
+  .emr-right span {
+    display: none;
+  }
+  .emr-nav {
+    gap: 15px;
+    padding-inline: 13px;
+  }
+  .emr-body {
+    padding: 12px;
+  }
+  .emr-grid {
+    display: block;
+  }
+  .emr-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .emr-metrics button {
+    padding: 10px 8px;
+  }
+  .emr-metrics span {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .emr-metrics strong {
+    font-size: 16px;
+  }
+  .emr-metrics small {
+    font-size: 11px;
+  }
+  .emr-event {
+    padding: 12px;
+    gap: 7px;
+  }
+  .emr-event small {
+    font-size: 11px;
+  }
+  .emr .field {
+    width: auto;
+  }
+  .emr .query {
+    width: auto;
+  }
+}
+
+.emr-sections {
+  display: none;
+}
+@media (max-width: 1300px) {
+  .emr-nav button:nth-child(n + 3) {
+    display: none;
+  }
+  .emr-sections {
+    display: block;
+    min-width: 0;
+    max-width: 48%;
+    margin-left: auto;
+    padding: 7px 4px;
+    background: var(--background);
+    color: var(--ink);
+    font-weight: 600;
+    border-radius: 7px;
+    border: 1px solid var(--rule);
+  }
+}
+@media (max-width: 420px) {
+  .emr-nav button svg {
+    display: none;
+  }
+  .emr-nav {
+    gap: 10px;
+  }
+}
+
+.emr-metrics span,
+.emr-metrics strong,
+.emr-event b,
+.emr-event small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 810px) {
+  .emr .query input {
+    font-size: 16px;
+    height: 40px;
+  }
+  .emr .query button {
+    width: 40px;
+    height: 40px;
+  }
+  .emr .search .submit {
+    height: 40px;
+  }
+}

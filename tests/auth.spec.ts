@@ -263,3 +263,28 @@ test("a callback without a pending transaction never loads protected routes", as
   expect(seen.patients).toEqual([]);
   await expect(page.locator(".iv")).toHaveCount(0);
 });
+
+test("sign-in returns to the EMR and authorizes chart searches", async ({
+  page,
+}) => {
+  const seen = await mock(page);
+  const calls: string[] = [];
+  await page.route("**/api/fhir/*?patient=*", (route) => {
+    const req = route.request();
+    expect(new URL(req.url()).searchParams.get("patient")).toBe("example");
+    calls.push(req.headers().authorization);
+    return route.fulfill({
+      json: { resourceType: "Bundle", type: "searchset", total: 0 },
+    });
+  });
+  await start(page, "#emr");
+  await expect(page.locator(".emr-banner")).toContainText("Test patient");
+  await expect.poll(() => calls.length).toBe(8);
+  expect(calls).toEqual(Array(8).fill("Bearer test-access"));
+  expect(seen.patients).toEqual(["Bearer test-access"]);
+  expect(new URL(page.url()).hash).toBe("#emr");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.locator(".oh-access")).toBeVisible();
+  await expect(page.locator(".emr")).toHaveCount(0);
+});

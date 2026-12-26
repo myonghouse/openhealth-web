@@ -2,9 +2,17 @@
 
 [![Build](https://github.com/myonghouse/openhealth-web/actions/workflows/build.yml/badge.svg)](https://github.com/myonghouse/openhealth-web/actions/workflows/build.yml)
 
-A Korean and English React and TypeScript client for the OpenHealth FHIR R4 Patient API. It uses shadcn/ui, Tailwind CSS and a Rust patient index shared by WebAssembly and Swift. [Desktop preview](docs/desktop.png) · [Mobile preview](docs/mobile.png)
+A Korean and English React and TypeScript client for OpenHealth EMR, FHIR R4 and local medical imaging. It uses shadcn/ui, Tailwind CSS and a Rust patient index shared by WebAssembly and Swift. [Desktop preview](docs/desktop.png) · [Mobile preview](docs/mobile.png)
 
 [Language selection, Keycloak SSO and OAuth 2.0 setup](docs/access.md) · [English viewer](docs/workstation-en.png)
+
+## OpenHealth EMR
+
+[Open the synthetic demo](https://myonghouse.github.io/openhealth-web/) · [Chart and FHIR contract](docs/emr.md) · [Mobile preview](docs/emr-mobile.png)
+
+Open `/#emr` for a read-only patient chart, recent measurements, allergy history, orders, reports and a searchable timeline. The public demo uses fictional records only. The API build uses the configured session.
+
+![OpenHealth EMR with synthetic records](docs/emr.png)
 
 ## Get the source
 
@@ -52,9 +60,9 @@ Open **다중 검사 예제** for [X-ray, PET/CT fusion and MR angiography](docs
 
 ## Data flow
 
-[TanStack Router](src/routes.tsx) loads the patient directory, imaging viewer and anatomy atlas on demand after the access gate opens. Existing `#imaging` and `#anatomy` bookmarks and sign-in return paths still work. Search terms and patient IDs stay out of navigation state.
+[TanStack Router](src/routes.tsx) loads the patient directory, EMR, imaging viewer and anatomy atlas on demand after the access gate opens. Existing `#imaging` and `#anatomy` bookmarks and sign-in return paths still work. Search terms and patient IDs stay out of navigation state.
 
-[TanStack Query](src/patients/usePatients.ts) manages each submitted request. Keys contain only the data source and a local revision under the patient namespace. Cancellation reaches the [worker](src/patients.worker.ts) through a numbered message. Repeated searches are explicit, with no automatic retry or focus refresh. Leaving the patient screen, switching sources or signing out clears the scoped client and terminates the worker.
+[TanStack Query](src/patients/usePatients.ts) manages submitted patient directory requests. Keys contain only the data source and a local revision under the patient namespace. Cancellation reaches the [worker](src/patients.worker.ts) through a numbered message. Repeated searches are explicit, with no automatic retry or focus refresh. Leaving the patient screen, switching sources or signing out clears the scoped client and terminates the worker.
 
 [TanStack Table](src/patients/usePatientTable.ts) handles sorting controls, stable row IDs and pagination. The available page count uses the number of matching, loaded rows. Sorting and paging use the active WASM index and do not fetch another FHIR Bundle.
 

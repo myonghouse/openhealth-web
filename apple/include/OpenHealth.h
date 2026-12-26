@@ -10,11 +10,4 @@ char *oh_execute(OHIndex *index, const char *request, const uint8_t *bytes, size
 void oh_string_free(char *result);
 void oh_index_free(OHIndex *index);
 
-typedef struct OHImaging OHImaging;
-OHImaging *oh_imaging_new(void);
-void oh_imaging_free(OHImaging *handle);
-// Same borrowing and serialization rules as oh_execute. Release errors with
-// oh_string_free and binary results with oh_buffer_free using the original length.
-uint8_t *oh_imaging_execute(OHImaging *handle, const char *command, const uint8_t *bytes,
-                            size_t len, size_t *out_len, char **error);
-void oh_buffer_free(uint8_t *result, size_t len);
+#include "OpenHealthImaging.h"

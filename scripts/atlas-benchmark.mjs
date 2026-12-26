@@ -7,7 +7,7 @@ const path =
 const wasm = await init({ module_or_path: await readFile(path) });
 const bytes = await readFile(
   new URL(
-    "../public/atlas/z-anatomy-musculoskeletal.glb",
+    "../imaging/public/atlas/z-anatomy-musculoskeletal.glb",
     import.meta.url,
   ),
 );

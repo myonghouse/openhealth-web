@@ -1,0 +1,3 @@
+[submodule "imaging"]
+	path = imaging
+	url = https://github.com/myonghouse/openhealth-imaging.git

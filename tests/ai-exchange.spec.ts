@@ -5,7 +5,7 @@ import {
   readRequest,
   writeResult,
   readResult,
-} from "../packages/imaging/src/analysis";
+} from "@openhealth/imaging/analysis";
 async function open(page: Page) {
   await page.goto("/#imaging");
   await page

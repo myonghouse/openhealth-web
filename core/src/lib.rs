@@ -8,6 +8,10 @@ use wasm_bindgen::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 mod ffi;
 
+// Preserve the combined Apple library's existing imaging ABI.
+#[cfg(not(target_arch = "wasm32"))]
+pub use openhealth_imaging::ffi as imaging_ffi;
+
 const MAX_BYTES: usize = 16 * 1024 * 1024;
 const MAX_ROWS: usize = 50_000;
 type Result<T> = std::result::Result<T, &'static str>;

@@ -9,12 +9,10 @@ export default defineConfig(({ mode }) => {
     "DICOMWEB_",
   ]);
   return {
+    publicDir: "imaging/public",
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        "@openhealth/imaging": fileURLToPath(
-          new URL("./packages/imaging/src", import.meta.url),
-        ),
         "@": fileURLToPath(new URL("./src", import.meta.url)),
       },
     },

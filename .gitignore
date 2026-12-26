@@ -9,11 +9,11 @@ test-results/
 .env*
 !.env.example
 
-imaging/target/
 src/imaging-wasm/
 
 local-models/
-packages/imaging/artifacts/
+apple/Sources/OpenHealth/GeneratedImaging.swift
+apple/Tests/OpenHealthTests/GeneratedImagingTests.swift
 
 *.ohai
 

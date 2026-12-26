@@ -6,6 +6,17 @@ A Korean and English React and TypeScript client for the OpenHealth FHIR R4 Pati
 
 [Language selection, Keycloak SSO and OAuth 2.0 setup](docs/access.md) · [English viewer](docs/workstation-en.png)
 
+## Get the source
+
+The [imaging repository](https://github.com/myonghouse/openhealth-imaging) is pinned at `imaging/`. It supplies the Rust engine, atlas, Apple bindings and the local npm dependency `@openhealth/imaging`.
+
+```sh
+git clone --recurse-submodules https://github.com/myonghouse/openhealth-web.git
+cd openhealth-web
+```
+
+For an existing checkout, run `git submodule update --init --recursive` before `npm ci`. Repeat the update after pulling a change to the pinned revision.
+
 ## Start the client
 
 Use Node 24 with npm, Rust stable, rustup and wasm-pack. The SDK tests also require Python 3.9+. Run these commands in `openhealth-web`.
@@ -29,7 +40,7 @@ The UI opens with the first search result. Selecting a row requests its current 
 
 ## Medical imaging
 
-The [imaging library](packages/imaging/README.md) exposes reusable DICOM presentation, WebGL anatomy and [offline CT analysis exchange](packages/imaging/OHAI.md) modules. Run `npm run test:imaging` to build and test them independently.
+The [imaging library](https://github.com/myonghouse/openhealth-imaging/blob/main/sdk/README.md) exposes reusable DICOM presentation, WebGL anatomy and [offline CT analysis exchange](https://github.com/myonghouse/openhealth-imaging/blob/main/sdk/OHAI.md) modules. Run `npm run test:imaging` to build and test them independently.
 
 Open **의료 영상** or visit `/#imaging` directly. The [DICOM workstation](docs/imaging.md) starts with a synthetic thorax. Its separate Rust engine runs in a dedicated Web Worker and in the Apple package through `ImagingSession`. Local viewing works offline after asset loading. Use the PACS panel for an optional same-origin DICOMweb service. Open **3D 해부학** or `/#anatomy` for the [skeletal and muscular atlas](docs/anatomy.png). [Viewer preview](docs/imaging.png)
 
@@ -57,7 +68,7 @@ For deployment, serve `dist/` from `npm run build` over HTTPS with `.wasm` serve
 
 [GitHub Actions](https://github.com/myonghouse/openhealth-web/actions/workflows/build.yml) builds the web client, Rust WASM modules, imaging SDK and Swift package on pushes to main and pull requests. Successful jobs retain downloadable artifacts for 14 days. Extract the Apple artifact with its directory layout intact.
 
-The [Z-Anatomy reference model and rendered illustrations](public/atlas/NOTICE.txt) are distributed under CC BY-SA 4.0. The optional clinical model weights are excluded.
+The [Z-Anatomy reference model and rendered illustrations](https://github.com/myonghouse/openhealth-imaging/blob/main/public/atlas/NOTICE.txt) are distributed under CC BY-SA 4.0. The optional clinical model weights are excluded.
 
 ## Native integration
 

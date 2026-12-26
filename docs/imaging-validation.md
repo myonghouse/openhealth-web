@@ -7,7 +7,7 @@ The [multimodal viewer](modalities.md) is a research implementation. This review
 | Condition | Implemented behavior and evidence |
 | --- | --- |
 | Different patient, issuer, study or frame of reference | The engine requires a matching subject and nonempty study and reference UIDs. The catalog and command path both check eligibility. [Browser fixtures](../tests/modalities.spec.ts) include an unrelated patient and a different frame. |
-| Different voxel spacing, origin or extent | The paired sample is interpolated in patient space. Off-grid samples remain absent and report null. [Rust checks](../imaging/tests/clinical.rs) assert the interpolated value, coverage and a missing value beyond the PET extent. |
+| Different voxel spacing, origin or extent | The paired sample is interpolated in patient space. Off-grid samples remain absent and report null. [Rust checks](https://github.com/myonghouse/openhealth-imaging/blob/main/tests/clinical.rs) assert the interpolated value, coverage and a missing value beyond the PET extent. |
 | Detector spacing mistaken for patient spacing | DX detector pitch preserves aspect ratio. With no confirmed patient calibration, measurements use pixels. Distinct X-ray view and side tags split the series. |
 | Ambiguous MR phases | Separate image type, component, echo and temporal identifiers group distinct images. Repeated positions are excluded from spatial stacks. Known, different complex components cannot be subtracted. Unknown components still need manual verification. |
 | Incorrect intensity display | Test vectors cover MONOCHROME1, fractional PET windows, rescale, Modality LUT and VOI LUT, padding mapped onto the same output as valid samples and linear versus sigmoid curves. The PT panel preserves supplied units. |

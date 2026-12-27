@@ -6,17 +6,25 @@ export class PatientReader {
   private worker?: Worker;
   private sequence = 0;
   private page: Reply["page"];
+  private detail: Reply["detail"];
   constructor(private readonly source: Source) {}
 
   close() {
     this.worker?.terminate();
     this.worker = undefined;
     this.page = undefined;
+    this.detail = undefined;
   }
 
   async read(action: Action, signal: AbortSignal): Promise<Reply> {
     signal.throwIfAborted();
-    if (action.type !== "select") this.page = undefined;
+    if (action.type === "search") {
+      this.page = undefined;
+      this.detail = undefined;
+    }
+    if ((action.type === "more" || action.type === "scroll") && this.page) {
+      this.page = { ...this.page, loadingMore: true, moreError: undefined };
+    }
     const access = this.source === "api" ? accessToken() : undefined;
     const seq = ++this.sequence;
     const worker = (this.worker ??= new Worker(
@@ -60,17 +68,39 @@ export class PatientReader {
     });
     signal.throwIfAborted();
     if (reply.error === "unauthorized" || reply.error === "denied") {
-      this.page = undefined;
+      this.close();
       if (reply.error === "unauthorized") unauthorized(access);
       throw new Error("denied");
     }
-    if (reply.page) this.page = reply.page;
+    if (reply.page) this.page = { ...reply.page, loadingMore: false };
+    else if (this.page?.loadingMore)
+      this.page = { ...this.page, loadingMore: false };
+    if (action.type === "select" || action.type === "page")
+      this.detail = undefined;
+    if (reply.detail) this.detail = reply.detail;
     if (reply.error) throw new Error(reply.error);
-    return { page: this.page, detail: reply.detail };
+    return {
+      page: this.page,
+      detail:
+        action.type === "scroll" || action.type === "more"
+          ? this.detail
+          : reply.detail,
+    };
   }
 
   // During a detail read (or a missing record), retain only the directory.
   directory(action: Action) {
-    return action.type === "select" ? this.page : undefined;
+    return action.type === "select" ||
+      action.type === "page" ||
+      action.type === "more" ||
+      action.type === "scroll"
+      ? this.page
+      : undefined;
+  }
+
+  retainedDetail(action: Action) {
+    return action.type === "more" || action.type === "scroll"
+      ? this.detail
+      : undefined;
   }
 }

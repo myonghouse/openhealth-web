@@ -6,7 +6,7 @@ The EMR is a read-only chart. Open `/#emr`, select a patient, then use Overview,
 
 ## Server contract
 
-Use an authorized same-origin FHIR R4 endpoint. In addition to the patient directory, [TanStack Query](../src/emr/clinical.ts) requests one search page per resource with `GET /api/fhir/{resource}?patient={id}&_count=100`. The server must enforce patient access. The client has no write path.
+Use an authorized same-origin FHIR R4 endpoint. In addition to the patient directory, [TanStack Query](../src/emr/clinical.ts) requests the first search page per resource with `GET /api/fhir/{resource}?patient={id}&_count=100`. The server must enforce patient access. The client has no write path.
 
 | Resource | Chart |
 | --- | --- |
@@ -19,9 +19,9 @@ Use an authorized same-origin FHIR R4 endpoint. In addition to the patient direc
 | ImagingStudy | Study descriptions |
 | ServiceRequest | Orders |
 
-Each response must be a JSON searchset Bundle. Matched entries require distinct IDs and a matching Patient reference in subject, or patient for AllergyIntolerance. Relative Patient references and references under this origin's FHIR base are accepted. Included entries are ignored. A malformed or mismatched page fails independently. A next link or a larger total flags partial data. No continuation link is followed. Empty results do not establish absence of a condition or allergy.
+Each response must be a JSON searchset Bundle. Matched entries require distinct IDs and a matching Patient reference in subject, or patient for AllergyIntolerance. Relative Patient references and references under this origin's FHIR base are accepted. Included entries are ignored. A malformed or mismatched page fails independently. A next link or a larger total flags partial data. Use Load more or scroll in the resource view or timeline to retrieve the next page. The client checks each continuation against the same-origin FHIR endpoint, detects repeated cursors and rejects duplicate matched IDs. Each category has a limit of 10 pages or 1,000 records. Empty results do not establish absence of a condition or allergy.
 
-The client cancels requests and clears chart state on patient or source changes. Each category has a 15 second timeout and 2 MiB limit. Refresh reloads the chart. There is no disk cache for chart data. Original statuses and values are available in the details. Display order is based on recorded resource dates and can be incomplete. For evaluation with test data only.
+The client cancels requests and clears chart state on patient or source changes. Each page has a 15 second timeout and 2 MiB limit. Refresh reloads the chart. There is no disk cache for chart data. Original statuses and values are available in the details. Display order is based on recorded resource dates and can be incomplete. For evaluation with test data only.
 
 ## Static demo
 

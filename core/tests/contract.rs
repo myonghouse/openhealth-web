@@ -100,3 +100,34 @@ fn read_checks_identity_and_preserves_extensions() {
         patient
     );
 }
+
+#[test]
+fn append_merges_search_pages_and_rejects_duplicate_ids_atomically() {
+    let mut i = PatientIndex::new();
+    let patient =
+        |id: &str| json!({"resource":{"resourceType":"Patient","id":id,"name":[{"text":id}]}});
+    let append = |i: &mut PatientIndex, rows: Value| {
+        call(
+            i,
+            json!({"op":"append"}),
+            json!({"resourceType":"Bundle","type":"searchset","total":5,"entry":rows}),
+        )
+    };
+    assert_eq!(append(&mut i, json!([]))["error"], "invalid_query");
+    load(&mut i, json!([patient("b"), patient("d")]));
+    assert_eq!(
+        append(&mut i, json!([patient("e"), patient("a"), patient("c")]))["data"],
+        json!({"loaded":5,"total":5})
+    );
+    assert_eq!(
+        append(&mut i, json!([patient("f"), patient("d")]))["error"],
+        "duplicate_id"
+    );
+    for (offset, id) in ["a", "b", "c", "d", "e"].iter().enumerate() {
+        let item = page(&mut i, "name", "", offset, false);
+        assert_eq!(item["rows"][0]["id"], *id);
+        assert_eq!(item["loaded"], 5);
+        assert_eq!(page(&mut i, "id", id, 0, false)["rows"][0]["id"], *id);
+    }
+    assert_eq!(page(&mut i, "name", "", 0, true)["rows"][0]["id"], "e");
+}

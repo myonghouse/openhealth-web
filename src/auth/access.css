@@ -143,3 +143,49 @@
     width: 29px;
   }
 }
+
+.oh-remember {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  color: #183648;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.oh-remember input {
+  margin-top: 3px;
+  accent-color: #007c70;
+  width: 16px;
+  height: 16px;
+}
+.oh-remember small {
+  display: block;
+  font-size: 13px;
+  color: #516579;
+  margin-top: 3px;
+  font-weight: 400;
+}
+.oh-auth-notice {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: #14394a;
+  color: white;
+  border-radius: 12px;
+  display: flex;
+  padding: 12px 18px;
+  align-items: center;
+  gap: 15px;
+  width: max-content;
+  max-width: 94vw;
+  font-size: 14px;
+  box-shadow: 0 4px 16px #0002;
+}
+.oh-auth-notice button {
+  text-decoration: underline;
+  cursor: pointer;
+}

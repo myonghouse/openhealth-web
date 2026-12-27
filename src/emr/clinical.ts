@@ -1,7 +1,11 @@
-import { QueryClient, useQueries } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import {
+  QueryClient,
+  useInfiniteQuery,
+  type InfiniteData,
+} from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import { accessToken, unauthorized } from "@/auth/session";
-import { fhirBytes } from "@/lib/fhir";
+import { cursorKey, fhirBytes, nextFhirPath } from "@/lib/fhir";
 import type { Source } from "../types";
 import { synthetic } from "./synthetic";
 
@@ -53,6 +57,9 @@ function conceptCode(x: unknown) {
   return "";
 }
 const idPattern = /^[A-Za-z0-9.-]{1,64}$/;
+export const pageSize = 100;
+export const maxPages = 10;
+export const maxItems = pageSize * maxPages;
 function accepts(reference: string, id: string) {
   if (reference === "Patient/" + id) return true;
   const expected = new URL("/api/fhir/Patient/" + id, location.origin);
@@ -147,7 +154,12 @@ function decode(raw: Json, kind: Kind, id: string): ClinicalItem {
     [concept(raw.clinicalStatus), verification].filter(Boolean).join(" · ");
   return { kind, id: text(raw.id), title, value, date, status, raw };
 }
-export function parsePage(input: unknown, kind: Kind, patient: string) {
+export function parsePage(
+  input: unknown,
+  kind: Kind,
+  patient: string,
+  priorIds: readonly string[] = [],
+) {
   const b = object(input);
   if (
     b.resourceType !== "Bundle" ||
@@ -157,7 +169,7 @@ export function parsePage(input: unknown, kind: Kind, patient: string) {
     throw Error("invalid");
   const data = Array.isArray(b.entry) ? b.entry : [];
   if (data.length > 1000) throw Error("too_large");
-  const ids = new Set<string>();
+  const ids = new Set(priorIds);
   const items: ClinicalItem[] = [];
   let warning = false;
   for (const entry of data) {
@@ -172,39 +184,46 @@ export function parsePage(input: unknown, kind: Kind, patient: string) {
     }
     const item = decode(object(e.resource), kind, patient);
     if (ids.has(item.id)) throw Error("duplicate");
+    if (ids.size >= maxItems) throw Error("too_large");
     ids.add(item.id);
     items.push(item);
   }
-  const partial =
-    warning ||
-    (typeof b.total === "number" && b.total > items.length) ||
-    (Array.isArray(b.link) &&
-      b.link.some((l) => object(l).relation === "next"));
-  return { items, partial };
+  return {
+    items,
+    partial: warning,
+    total:
+      typeof b.total === "number" &&
+      Number.isSafeInteger(b.total) &&
+      b.total >= 0
+        ? b.total
+        : undefined,
+  };
 }
 async function read(
   kind: Kind,
   id: string,
   source: Source,
   signal: AbortSignal,
+  path: string,
+  priorIds: readonly string[],
 ) {
   if (!idPattern.test(id) || id === "." || id === "..") throw Error("invalid");
-  if (source === "sample") return parsePage(synthetic(kind, id), kind, id);
+  if (source === "sample")
+    return { ...parsePage(synthetic(kind, id), kind, id), next: undefined };
   const access = accessToken();
   try {
-    const params = new URLSearchParams({ patient: id, _count: "100" });
-    const bytes = await fhirBytes(
-      kind + "?" + params,
-      signal,
-      access,
-      2 * 1024 * 1024,
-    );
+    const bytes = await fhirBytes(path, signal, access, 2 * 1024 * 1024);
     signal.throwIfAborted();
-    return parsePage(
-      JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
-      kind,
-      id,
+    const body: unknown = JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(bytes),
     );
+    const parsed = parsePage(body, kind, id, priorIds);
+    try {
+      return { ...parsed, next: nextFhirPath(body, kind, path, id) };
+    } catch {
+      // Keep a valid current page while refusing an unsafe or malformed cursor.
+      return { ...parsed, next: undefined, partial: true };
+    }
   } catch (error) {
     signal.throwIfAborted();
     if (error instanceof Error && error.message === "unauthorized") {
@@ -218,21 +237,107 @@ async function read(
 export function useClinical(patient: string, source: Source) {
   const [client] = useState(() => new QueryClient());
   useEffect(() => () => client.clear(), [client]);
-  const queries = useQueries(
+  const encounter = useResource("Encounter", patient, source, client);
+  const observation = useResource("Observation", patient, source, client);
+  const condition = useResource("Condition", patient, source, client);
+  const allergy = useResource("AllergyIntolerance", patient, source, client);
+  const medication = useResource("MedicationRequest", patient, source, client);
+  const report = useResource("DiagnosticReport", patient, source, client);
+  const imaging = useResource("ImagingStudy", patient, source, client);
+  const service = useResource("ServiceRequest", patient, source, client);
+  return [
+    encounter,
+    observation,
+    condition,
+    allergy,
+    medication,
+    report,
+    imaging,
+    service,
+  ];
+}
+type Cursor = { path: string; seen: string[] };
+type Page = ReturnType<typeof parsePage> & { next?: string };
+function useResource(
+  kind: Kind,
+  patient: string,
+  source: Source,
+  client: QueryClient,
+) {
+  const initialPageParam: Cursor = {
+    path:
+      kind + "?" + new URLSearchParams({ patient, _count: String(pageSize) }),
+    seen: [],
+  };
+  const query = useInfiniteQuery<
+    Page,
+    Error,
+    InfiniteData<Page, Cursor>,
+    readonly unknown[],
+    Cursor
+  >(
     {
-      queries: resources.map((kind) => ({
-        queryKey: ["emr", source, patient, kind],
-        queryFn: ({ signal }: { signal: AbortSignal }) =>
-          read(kind, patient, source, signal),
-        staleTime: 60000,
-        gcTime: 0,
-        retry: false,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        networkMode: "always" as const,
-      })),
+      queryKey: ["emr", source, patient, kind],
+      initialPageParam,
+      queryFn: ({ signal, pageParam }) =>
+        read(kind, patient, source, signal, pageParam.path, pageParam.seen),
+      getNextPageParam: (lastPage, pages, _lastPageParam, allPageParams) => {
+        if (!lastPage.next) return undefined;
+        const seen = pages.flatMap((page) => page.items.map((item) => item.id));
+        if (
+          seen.length >= maxItems ||
+          pages.length >= maxPages ||
+          allPageParams.some(
+            (param) => cursorKey(param.path) === cursorKey(lastPage.next!),
+          )
+        )
+          return undefined;
+        return { path: lastPage.next, seen };
+      },
+      staleTime: 60000,
+      gcTime: 0,
+      retry: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      networkMode: "always",
     },
     client,
   );
-  return resources.map((kind, i) => ({ kind, query: queries[i]! }));
+  const pages = query.data?.pages ?? [];
+  const deniedPage =
+    query.isFetchNextPageError && query.error?.message === "denied";
+  const hide = deniedPage || (query.isError && !query.isFetchNextPageError);
+  const items = useMemo(
+    () => (hide ? [] : (query.data?.pages.flatMap((page) => page.items) ?? [])),
+    [hide, query.data],
+  );
+  const repeatedCursor =
+    !!pages.at(-1)?.next &&
+    !!query.data?.pageParams.some(
+      (param) => cursorKey(param.path) === cursorKey(pages.at(-1)!.next!),
+    );
+  const atLimit =
+    !!pages.at(-1)?.next &&
+    (items.length >= maxItems || pages.length >= maxPages);
+  return {
+    kind,
+    query,
+    reset: () => client.resetQueries({ queryKey: ["emr", source, patient] }),
+    retryPage: () =>
+      deniedPage
+        ? client.resetQueries({
+            queryKey: ["emr", source, patient, kind],
+            exact: true,
+          })
+        : query.fetchNextPage({ cancelRefetch: false }),
+    items,
+    partial:
+      pages.some((page) => page.partial) ||
+      !!query.hasNextPage ||
+      atLimit ||
+      repeatedCursor ||
+      (pages.at(-1)?.total !== undefined &&
+        pages.at(-1)!.total! > (deniedPage ? 0 : items.length)),
+    atLimit,
+  };
 }

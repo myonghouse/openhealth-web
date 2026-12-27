@@ -1,0 +1,117 @@
+.patient-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.directory .patient-scroll-toggle {
+  padding: 5px 8px;
+  min-height: 32px;
+  border: 1px solid #dce6ea;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #52667a;
+  white-space: nowrap;
+}
+.directory .patient-scroll-toggle[aria-pressed="true"] {
+  color: #006e65;
+  background: #e5f5f2;
+  border-color: #b6dfd8;
+}
+.patient-scroll-sentinel {
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+.patient-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 18px;
+  color: #8b4a12;
+  background: #fff8ed;
+  font-size: 12px;
+}
+.patient-load-spinner {
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
+  vertical-align: -2px;
+  animation: patient-load-spin 0.9s linear infinite;
+}
+@keyframes patient-load-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.emr .patient-list-actions {
+  gap: 5px;
+}
+.emr .directory .patient-scroll-toggle {
+  font-size: 11px;
+  min-height: 29px;
+  padding-inline: 5px;
+}
+.emr .patient-load-error {
+  font-size: 11px;
+  padding: 8px 12px;
+}
+@media (max-width: 450px) {
+  .patient-list-actions {
+    gap: 3px;
+  }
+  .directory .patient-scroll-toggle {
+    padding-inline: 5px;
+  }
+  .patient-sort {
+    padding-inline: 4px;
+  }
+}
+
+.directory {
+  container-type: inline-size;
+}
+.directory .rows.scrolling {
+  max-height: min(72dvh, 620px);
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+.directory .rows.scrolling .patient {
+  height: 72px;
+  min-height: 72px;
+  box-sizing: border-box;
+}
+.directory .pagination > button {
+  width: auto;
+  padding-inline: 10px;
+}
+.directory .list-head {
+  gap: 8px;
+  flex-shrink: 0;
+}
+.directory .list-head h2 {
+  white-space: nowrap;
+}
+.directory .patient-scroll-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+@container (max-width: 370px) {
+  .directory .patient-scroll-toggle span {
+    display: none;
+  }
+  .directory .list-head {
+    padding-inline: 12px;
+  }
+  .directory .list-head h2 {
+    gap: 5px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 274px) {
+  .directory .list-head h2 > svg {
+    display: none;
+  }
+}

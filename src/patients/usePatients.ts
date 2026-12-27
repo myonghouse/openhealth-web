@@ -46,16 +46,32 @@ export function usePatients(source: Source) {
     client,
   );
   const error = query.error?.message;
-  const page = query.data?.page ?? reader.directory(action);
-  const detail = query.data?.detail;
+  const cachedPage = query.data?.page ?? reader.directory(action);
+  const loadingMore =
+    query.isPending && (action.type === "scroll" || action.type === "more");
+  const page =
+    loadingMore && cachedPage
+      ? { ...cachedPage, loadingMore: true }
+      : cachedPage;
+  const detail = query.data?.detail ?? reader.retainedDetail(action);
   function send(next: Action) {
-    setMobileDetail(
-      next.type === "select" || (next.field === "id" && !!next.query),
-    );
+    if (next.type !== "more" && next.type !== "scroll") {
+      setMobileDetail(
+        next.type === "select" ||
+          ((next.type === "search" || next.type === "page") &&
+            next.field === "id" &&
+            !!next.query),
+      );
+    }
     setRequest((old) => ({
       revision: old.revision + 1,
       action: next,
-      criteria: next.type === "select" ? old.criteria : next,
+      criteria:
+        "field" in next
+          ? next
+          : next.type === "scroll" && next.reset
+            ? { ...old.criteria, offset: 0 }
+            : old.criteria,
     }));
   }
   function retry() {
@@ -67,7 +83,8 @@ export function usePatients(source: Source) {
     page,
     detail,
     error,
-    pending: query.isPending,
+    pending:
+      query.isPending && action.type !== "more" && action.type !== "scroll",
     criteria,
     send,
     retry,

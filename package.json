@@ -1,7 +1,7 @@
 {
   "name": "openhealth-web",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "wasm": "npm run wasm:patients && npm run wasm:imaging",

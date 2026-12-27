@@ -26,6 +26,11 @@ export type Page = {
   count: number;
   loaded: number;
   total: number;
+  hasMore: boolean;
+  loadingMore?: boolean;
+  moreError?: string;
+  windowStart?: number;
+  windowEnd?: number;
 };
 export const pageSize = 7;
 export type Search = {
@@ -35,5 +40,8 @@ export type Search = {
   descending: boolean;
 };
 export type Action =
-  ({ type: "search" | "page" } & Search) | { type: "select"; id: string };
+  | ({ type: "search" | "page" } & Search)
+  | { type: "select"; id: string }
+  | { type: "more" }
+  | { type: "scroll"; offset: number; reset?: boolean; visible?: number };
 export type Reply = { page?: Page; detail?: Detail; error?: string };

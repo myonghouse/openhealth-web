@@ -1,3 +1,4 @@
+import { allowed } from "@/auth/session";
 import { tr } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Database, X } from "lucide-react";
@@ -94,7 +95,7 @@ export default function Archive({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <button disabled={busy}>{tr("검사 조회")}</button>
+          <button disabled={busy || !allowed("pacs")}>{tr("검사 조회")}</button>
         </form>
         <p role="status">{status}</p>
         {rows.map((r) => (
@@ -131,7 +132,7 @@ export default function Archive({
               )}
             </p>
             <button
-              disabled={!files.length || busy}
+              disabled={!files.length || busy || !allowed("store")}
               onClick={() => {
                 if (
                   confirm(

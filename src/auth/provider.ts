@@ -1,16 +1,15 @@
+import { config } from "./config";
 import * as oauth from "oauth4webapi";
 import { locale } from "@/i18n";
 
 const transactionKey = "openhealth.oauth.transaction";
-const mode = import.meta.env.VITE_AUTH_MODE || "oidc";
-const issuer = new URL(import.meta.env.VITE_AUTH_ISSUER);
+const mode = config.mode || "oidc";
+const issuer = new URL(config.issuer ?? "");
 const client: oauth.Client = {
-  client_id: import.meta.env.VITE_AUTH_CLIENT_ID?.trim(),
+  client_id: config.clientId?.trim() ?? "",
 };
 const oidc = mode === "oidc";
-const scope = (
-  import.meta.env.VITE_AUTH_SCOPE ?? (oidc ? "openid profile" : "")
-).trim();
+const scope = (config.scope ?? (oidc ? "openid profile" : "")).trim();
 const redirect = location.origin + location.pathname;
 
 function endpoint(value?: string) {
@@ -52,8 +51,9 @@ type Transaction = {
   client: string;
   redirect: string;
   mode: string;
+  remember: boolean;
 };
-export async function authorize() {
+export async function authorize(remember: boolean) {
   const server = await discover();
   const tx: Transaction = {
     state: oauth.generateRandomState(),
@@ -67,6 +67,7 @@ export async function authorize() {
     client: client.client_id,
     redirect,
     mode,
+    remember,
   };
   const url = endpoint(server.authorization_endpoint);
   const parameters = {
@@ -87,6 +88,7 @@ export async function authorize() {
 export type Grant = {
   server: oauth.AuthorizationServer;
   access: string;
+  scope: string;
   refresh?: string;
   expires: number;
   subject?: string;
@@ -122,6 +124,7 @@ async function verified(
   return {
     server,
     access: tokens.access_token,
+    scope: tokens.scope ?? prior?.scope ?? scope,
     refresh: tokens.refresh_token ?? prior?.refresh,
     expires: Date.now() + ttl * 1000,
     subject,
@@ -165,7 +168,13 @@ export async function exchange(params: URLSearchParams) {
   const grant = await verified(server, response, tokens);
   if (tx.route === "#emr" || tx.route === "#imaging" || tx.route === "#anatomy")
     history.replaceState(null, "", redirect + tx.route);
-  return grant;
+  return { grant, remember: tx.remember === true };
+}
+export async function resume(
+  prior: Pick<Grant, "refresh" | "subject" | "scope">,
+) {
+  if (oidc && !prior.subject) throw Error("Missing subject");
+  return renew({ ...prior, server: await discover(), access: "", expires: 0 });
 }
 export async function renew(prior: Grant) {
   if (!prior.refresh) throw Error("Missing refresh token");

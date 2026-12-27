@@ -29,7 +29,16 @@ function idToken(nonce: string) {
   );
 }
 type Scenario =
-  "signature" | "ok" | "state" | "nonce" | "expiry" | "refresh" | "denied";
+  | "signature"
+  | "ok"
+  | "state"
+  | "nonce"
+  | "expiry"
+  | "refresh"
+  | "denied"
+  | "persist"
+  | "reduced"
+  | "no-scope";
 async function mock(page: Page, scenario: Scenario = "ok") {
   const requests = {
     grants: 0,
@@ -138,11 +147,17 @@ async function mock(page: Page, scenario: Scenario = "ok") {
     expect(form.has("client_secret")).toBe(false);
     if (form.get("grant_type") === "refresh_token") {
       requests.refresh++;
-      expect(form.get("refresh_token")).toBe("test-refresh");
+      expect(form.get("refresh_token")).toBe(
+        requests.refresh > 1 ? "rotated-refresh" : "test-refresh",
+      );
       return route.fulfill({
         headers,
         json: {
           access_token: "renewed",
+          refresh_token: "rotated-refresh",
+          ...(scenario === "reduced"
+            ? { scope: oidc ? "openid" : "other" }
+            : {}),
           token_type: "Bearer",
           expires_in: 120,
         },
@@ -162,7 +177,12 @@ async function mock(page: Page, scenario: Scenario = "ok") {
         access_token: "test-access",
         token_type: "Bearer",
         expires_in: scenario === "expiry" || scenario === "refresh" ? 3 : 120,
-        ...(scenario === "refresh" ? { refresh_token: "test-refresh" } : {}),
+        ...(["refresh", "persist", "reduced"].includes(scenario)
+          ? { refresh_token: "test-refresh" }
+          : {}),
+        ...(scenario === "no-scope"
+          ? { scope: oidc ? "openid" : "other" }
+          : {}),
         ...(oidc
           ? {
               id_token:
@@ -175,10 +195,11 @@ async function mock(page: Page, scenario: Scenario = "ok") {
   });
   return requests;
 }
-async function start(page: Page, hash = "") {
+async function start(page: Page, hash = "", remember = false) {
   await page.goto("/" + hash);
   await page.getByLabel("언어").selectOption("en");
   await expect(page).toHaveTitle("Sign in · OpenHealth");
+  if (remember) await page.getByRole("checkbox").check();
   await expect(page.locator(".patient,.iv")).toHaveCount(0);
   await page
     .getByRole("button", {
@@ -287,4 +308,105 @@ test("sign-in returns to the EMR and authorizes chart searches", async ({
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.locator(".oh-access")).toBeVisible();
   await expect(page.locator(".emr")).toHaveCount(0);
+});
+
+test("remembered sign-in renews with the rotated token across reloads and clears on logout", async ({
+  page,
+}) => {
+  const seen = await mock(page, "persist");
+  await start(page, "", true);
+  await expect(page.locator(".patient")).toBeVisible();
+  const saved = () =>
+    page.evaluate(() => localStorage.getItem("openhealth.oauth.v1"));
+  expect(await saved()).toBeTruthy();
+  expect(await saved()).not.toMatch(
+    /test-access|test-refresh|synthetic|Test patient/,
+  );
+  for (let i = 1; i <= 2; i++) {
+    await page.reload();
+    await expect(page.locator(".patient")).toBeVisible();
+    expect(seen.refresh).toBe(i);
+    expect(seen.patients.at(-1)).toBe("Bearer renewed");
+    expect(await saved()).not.toContain("rotated-refresh");
+  }
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.locator(".oh-access")).toBeVisible();
+  expect(await saved()).toBeNull();
+  await expect.poll(() => seen.logout).toBe(oidc ? 1 : 0);
+  await page.reload();
+  await expect(page.locator(".oh-access")).toBeVisible();
+  expect(seen.refresh).toBe(2);
+});
+test("missing read scope prevents a directory request", async ({ page }) => {
+  const seen = await mock(page, "no-scope");
+  await start(page, "#emr");
+  await expect(page.locator(".emr-record")).toContainText("Access denied");
+  expect(seen.patients).toEqual([]);
+});
+test("restoring a reduced grant cannot expose the old chart", async ({
+  page,
+}) => {
+  const seen = await mock(page, "reduced");
+  await start(page, "", true);
+  await expect(page.locator(".patient")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await expect(page.locator(".patient")).toHaveCount(0);
+  expect(seen.refresh).toBe(1);
+  expect(seen.patients).toHaveLength(1);
+});
+test("sign out in a second tab closes the remembered patient workspace", async ({
+  page,
+  context,
+}) => {
+  const first = await mock(page, "persist");
+  await start(page, "", true);
+  await expect(page.locator(".patient")).toBeVisible();
+  const second = await context.newPage();
+  const other = await mock(second, "persist");
+  await second.goto("/");
+  await expect(second.locator(".patient")).toBeVisible();
+  expect(other.refresh).toBe(1);
+  second.once("dialog", (d) => d.accept());
+  await second.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.locator(".oh-access")).toBeVisible();
+  await expect(page.locator(".patient")).toHaveCount(0);
+  expect(first.refresh).toBe(0);
+});
+test("unreadable saved credentials fail closed without requesting patients", async ({
+  page,
+}) => {
+  const seen = await mock(page, "persist");
+  await start(page, "", true);
+  await expect(page.locator(".patient")).toBeVisible();
+  await page.evaluate(() => {
+    const key = "openhealth.oauth.v1";
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...saved, data: "AAAA" }));
+  });
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("expired");
+  expect(seen.refresh).toBe(0);
+  expect(seen.patients).toHaveLength(1);
+  expect(
+    await page.evaluate(() => localStorage.getItem("openhealth.oauth.v1")),
+  ).toBeNull();
+});
+
+test("providers without a refresh credential leave a tab-only session", async ({
+  page,
+}) => {
+  const seen = await mock(page);
+  await start(page, "", true);
+  await expect(page.locator(".patient")).toBeVisible();
+  await expect(page.locator(".oh-auth-notice")).toContainText(
+    "limited to this tab",
+  );
+  expect(
+    await page.evaluate(() => localStorage.getItem("openhealth.oauth.v1")),
+  ).toBeNull();
+  await page.reload();
+  await expect(page.locator(".oh-access")).toBeVisible();
+  expect(seen.refresh).toBe(0);
 });

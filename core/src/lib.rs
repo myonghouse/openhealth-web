@@ -144,6 +144,7 @@ impl Patient {
 #[serde(tag = "op", rename_all = "camelCase")]
 enum Command {
     Load,
+    Append,
     Page {
         field: Field,
         query: String,
@@ -174,6 +175,7 @@ pub struct PatientIndex {
     patients: Vec<Patient>,
     by_id: HashMap<String, usize>,
     total: usize,
+    bytes: usize,
 }
 
 fn parse(data: &[u8]) -> Result<Value> {
@@ -191,6 +193,14 @@ fn parse(data: &[u8]) -> Result<Value> {
     Ok(resource)
 }
 
+fn patient_order(a: &Patient, b: &Patient) -> std::cmp::Ordering {
+    a.row
+        .name
+        .is_empty()
+        .cmp(&b.row.name.is_empty())
+        .then_with(|| a.row.name.cmp(&b.row.name))
+        .then_with(|| a.row.id.cmp(&b.row.id))
+}
 impl PatientIndex {
     fn load(&mut self, data: &[u8]) -> Result<Value> {
         *self = Self::default();
@@ -222,14 +232,7 @@ impl PatientIndex {
         if total < patients.len() {
             return Err("invalid_bundle");
         }
-        patients.sort_unstable_by(|a, b| {
-            a.row
-                .name
-                .is_empty()
-                .cmp(&b.row.name.is_empty())
-                .then_with(|| a.row.name.cmp(&b.row.name))
-                .then_with(|| a.row.id.cmp(&b.row.id))
-        });
+        patients.sort_unstable_by(patient_order);
         let by_id: HashMap<_, _> = patients
             .iter()
             .enumerate()
@@ -242,13 +245,56 @@ impl PatientIndex {
             patients,
             by_id,
             total,
+            bytes: data.len(),
         };
         Ok(json!({"loaded":self.patients.len(),"total":total}))
+    }
+
+    // Validate the incoming page before touching the active search. The
+    // payloads of earlier pages are never parsed or copied back to JavaScript.
+    fn append(&mut self, data: &[u8]) -> Result<Value> {
+        if self.bytes == 0 {
+            return Err("invalid_query");
+        }
+        if data.len() > MAX_BYTES - self.bytes {
+            return Err("too_large");
+        }
+        let mut page = Self::default();
+        page.load(data)?;
+        let count = self.patients.len() + page.patients.len();
+        if count > MAX_ROWS {
+            return Err("too_large");
+        }
+        if page.by_id.keys().any(|id| self.by_id.contains_key(id)) {
+            return Err("duplicate_id");
+        }
+        // Merge already sorted runs in linear time. Reuse existing ID keys.
+        let mut merged = Vec::with_capacity(count);
+        let mut left = std::mem::take(&mut self.patients).into_iter().peekable();
+        let mut right = page.patients.into_iter().peekable();
+        while let (Some(a), Some(b)) = (left.peek(), right.peek()) {
+            if patient_order(a, b).is_lt() {
+                merged.push(left.next().unwrap());
+            } else {
+                merged.push(right.next().unwrap());
+            }
+        }
+        merged.extend(left);
+        merged.extend(right);
+        self.by_id.extend(page.by_id);
+        for (i, p) in merged.iter().enumerate() {
+            *self.by_id.get_mut(&p.row.id).unwrap() = i;
+        }
+        self.patients = merged;
+        self.total = self.total.max(page.total).max(count);
+        self.bytes += page.bytes;
+        Ok(json!({"loaded":count,"total":self.total}))
     }
 
     fn run(&mut self, command: Command, data: &[u8]) -> Result<Value> {
         match command {
             Command::Load => self.load(data),
+            Command::Append => self.append(data),
             Command::Clear => {
                 *self = Self::default();
                 Ok(Value::Null)

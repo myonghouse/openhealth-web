@@ -112,7 +112,7 @@ function PatientDirectory({
           ) : (
             failure
           )
-        ) : page.count === 0 ? (
+        ) : page.count === 0 && !page.hasMore && !page.moreError ? (
           <div className="panel empty wide">
             <FolderSearch />
             <h2>

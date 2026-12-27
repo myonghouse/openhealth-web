@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
@@ -181,7 +181,7 @@ function Directory({ source, sample }: { source: Source; sample: () => void }) {
             }
           />
         </div>
-        {page && page.rows.length ? (
+        {page && (page.rows.length || page.hasMore || page.moreError) ? (
           <PatientList {...{ page, criteria, send, pending, selected }} />
         ) : pending ? (
           <Loading />
@@ -254,15 +254,22 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
     setSelection(item && { kind: item.kind, id: item.id });
   const [phrase, filter] = useState("");
   const busy = data.some((d) => d.query.isFetching);
-  const timestamp = (item: ClinicalItem) => {
-    const time = Date.parse(item.date);
-    return Number.isFinite(time) ? time : Number.MIN_SAFE_INTEGER;
-  };
-  const newest = (a: ClinicalItem, b: ClinicalItem) =>
-    timestamp(b) - timestamp(a);
-  const live = data
-    .flatMap((d) => (d.query.isError ? [] : (d.query.data?.items ?? [])))
-    .sort(newest);
+  // useClinical always returns the same eight categories in fixed order.
+  const live = useMemo(
+    () =>
+      data
+        .flatMap((d) => d.items)
+        .map((item) => {
+          const date = Date.parse(item.date);
+          return {
+            item,
+            time: Number.isFinite(date) ? date : Number.MIN_SAFE_INTEGER,
+          };
+        })
+        .sort((a, b) => b.time - a.time)
+        .map((entry) => entry.item),
+    data.map((d) => d.items),
+  );
   const record =
     selection &&
     live.find((r) => r.kind === selection.kind && r.id === selection.id);
@@ -282,19 +289,34 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
     .slice(0, 3)
     .map((title) => results.find((r) => r.title === title)!);
   const meta = data.find((d) => d.kind === tab)?.query;
+  const paged = tab === "timeline" ? data : data.filter((d) => d.kind === tab);
+  const loadable = paged.filter(
+    (d) => d.query.hasNextPage && !d.atLimit && !d.query.isFetchNextPageError,
+  );
+  const hasMore = loadable.length > 0 || paged.some((d) => d.atLimit);
+  const pageLoading = paged.some((d) => d.query.isFetching);
+  const pageFailed = paged.some((d) => d.query.isFetchNextPageError);
+  const pageAtLimit = loadable.length === 0 && paged.some((d) => d.atLimit);
+  const loadMore = () => {
+    loadable.forEach(
+      (d) => void d.query.fetchNextPage({ cancelRefetch: false }),
+    );
+  };
+  const needle = phrase.trim().toLowerCase();
   const selected = live.filter(
     (r) =>
       (tab === "timeline" || tab === r.kind) &&
-      [
-        r.title,
-        r.value,
-        r.date,
-        r.status,
-        statusLabel(r.status),
-        labels[r.kind],
-      ].some((v) => v.toLowerCase().includes(phrase.trim().toLowerCase())),
+      (!needle ||
+        [
+          r.title,
+          r.value,
+          r.date,
+          r.status,
+          statusLabel(r.status),
+          labels[r.kind],
+        ].some((v) => v.toLowerCase().includes(needle))),
   );
-  const alerts = data.filter((d) => d.query.isError || d.query.data?.partial);
+  const alerts = data.filter((d) => d.query.isError || d.partial);
   const choose = (id: typeof tab) => {
     select(id);
     filter("");
@@ -389,7 +411,7 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
             aria-label={t("차트 새로고침", "Refresh chart")}
             onClick={() => {
               open(undefined);
-              data.forEach((d) => void d.query.refetch());
+              void data[0]?.reset();
             }}
           >
             <RefreshCw className={busy ? "animate-spin" : ""} />
@@ -425,8 +447,16 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
               <button key={d.kind} onClick={() => choose(d.kind)}>
                 {labels[d.kind]} ·{" "}
                 {d.query.isError
-                  ? t("조회 실패", "Unavailable")
-                  : t("일부 결과", "Partial results")}
+                  ? d.query.error instanceof Error &&
+                    d.query.error.message === "denied"
+                    ? t("조회 실패 · 권한 없음", "Unavailable · access denied")
+                    : t("조회 실패", "Unavailable")
+                  : d.partial
+                    ? t("일부 결과", "Partial results")
+                    : ""}
+                {d.atLimit
+                  ? t(" · 표시 한도 도달", " · display limit reached")
+                  : ""}
               </button>
             ))}
           </div>
@@ -514,12 +544,17 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
                 <Link to="/imaging">{t("뷰어 열기", "Open viewer")} ↗</Link>
               )}
             </div>
-            {meta?.isError ? (
+            {meta?.isError && !meta.data ? (
               <div className="emr-center" role="alert">
-                {t(
-                  "요청한 기록을 확인할 수 없습니다.",
-                  "This resource could not be verified.",
-                )}
+                {meta.error instanceof Error && meta.error.message === "denied"
+                  ? t(
+                      "이 기록을 조회할 권한이 없습니다.",
+                      "You do not have permission to view this record.",
+                    )
+                  : t(
+                      "요청한 기록을 확인할 수 없습니다.",
+                      "This resource could not be verified.",
+                    )}
                 <Button onClick={() => void meta.refetch()}>
                   {t("다시 시도", "Retry")}
                 </Button>
@@ -527,15 +562,47 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
             ) : meta?.isPending ? (
               <Loading />
             ) : (
-              <section className="emr-card">
-                {selected.length ? (
-                  selected.map(display)
-                ) : (
-                  <div className="emr-muted">
-                    {t("표시할 기록 없음", "No entries to display")}
-                  </div>
+              <>
+                <section className="emr-card">
+                  {selected.length ? (
+                    selected.map(display)
+                  ) : (
+                    <div className="emr-muted">
+                      {t("표시할 기록 없음", "No entries to display")}
+                    </div>
+                  )}
+                  {paged
+                    .filter((d) => d.query.isFetchNextPageError)
+                    .map((d) => (
+                      <div key={d.kind} className="emr-page-error" role="alert">
+                        {labels[d.kind]} ·{" "}
+                        {d.query.error?.message === "denied"
+                          ? t(
+                              "다음 페이지 조회 실패 · 권한 없음",
+                              "Next page unavailable · access denied",
+                            )
+                          : t(
+                              "다음 페이지를 불러오지 못했습니다",
+                              "Could not load the next page",
+                            )}
+                        <Button
+                          variant="outline"
+                          onClick={() => void d.retryPage()}
+                        >
+                          {t("다시 시도", "Retry")}
+                        </Button>
+                      </div>
+                    ))}
+                </section>
+                {hasMore && (
+                  <PageControls
+                    loading={pageLoading}
+                    failed={pageFailed}
+                    atLimit={pageAtLimit}
+                    load={loadMore}
+                  />
                 )}
-              </section>
+              </>
             )}
           </>
         )}
@@ -561,5 +628,69 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function PageControls({
+  loading,
+  failed,
+  atLimit,
+  load,
+}: {
+  loading: boolean;
+  failed: boolean;
+  atLimit: boolean;
+  load: () => void;
+}) {
+  const t = useT();
+  const sentinel = useRef<HTMLDivElement>(null);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const root = sentinel.current?.closest(".emr-body");
+    if (!root) return;
+    const onScroll = () => {
+      if (root.scrollTop > 0) setArmed(true);
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    return () => root.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => {
+    const node = sentinel.current;
+    const root = node?.closest(".emr-body");
+    if (!node || !root || loading || failed || atLimit || !armed) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) load();
+      },
+      { root, rootMargin: "0px 0px 240px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loading, failed, atLimit, armed, load]);
+  return (
+    <div
+      className="emr-page-more"
+      ref={sentinel}
+      onKeyDown={(event) => {
+        if (["ArrowDown", "PageDown", "End"].includes(event.key))
+          setArmed(true);
+      }}
+    >
+      {atLimit ? (
+        <span role="status">
+          {t(
+            "화면 표시 한도에 도달했습니다. 조건을 좁혀 주세요.",
+            "Display limit reached. Refine your search to continue.",
+          )}
+        </span>
+      ) : (
+        <Button variant="outline" disabled={loading} onClick={load}>
+          {loading && <LoaderCircle className="animate-spin" />}
+          {loading
+            ? t("불러오는 중", "Loading")
+            : t("더 불러오기", "Load more")}
+        </Button>
+      )}
+    </div>
   );
 }

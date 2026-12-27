@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 cd "$(dirname "$0")/.."
-if env | grep -q '^VITE_AUTH_' || grep -qsE '^[[:space:]]*(export[[:space:]]+)?VITE_AUTH_' .env .env.local .env.production .env.production.local; then
+if env | grep -Eq '^VITE_(AUTH_|FHIR_READ_SCOPE|DICOM_(READ|WRITE)_SCOPE)' || grep -qsE '^[[:space:]]*(export[[:space:]]+)?VITE_(AUTH_|FHIR_READ_SCOPE|DICOM_(READ|WRITE)_SCOPE)' .env .env.local .env.production .env.production.local; then
   echo "Use a clean checkout without identity-provider configuration." >&2
   exit 1
 fi

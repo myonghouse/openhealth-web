@@ -22,6 +22,7 @@ export default defineConfig({
             VITE_AUTH_CLIENT_ID: "openhealth-test",
             VITE_AUTH_SCOPE: auth === "oidc" ? "openid profile" : "health.read",
             VITE_DATA_SOURCE: "api",
+            VITE_FHIR_READ_SCOPE: auth === "oidc" ? "profile" : "health.read",
           },
         }
       : {}),

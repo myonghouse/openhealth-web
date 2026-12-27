@@ -51,3 +51,70 @@ export async function fhirBytes(
   }
   return payload;
 }
+
+// A continuation is an opaque server cursor. Only read it from this search
+// endpoint or the FHIR base (some servers use /?_getpages=...).
+export function nextFhirPath(
+  bundle: unknown,
+  resource: string,
+  previousPath: string,
+  patient?: string,
+): string | undefined {
+  const invalid = (): never => {
+    throw Error("invalid_page");
+  };
+  const links = (bundle as { link?: unknown } | null)?.link;
+  if (links === undefined) return;
+  if (!Array.isArray(links)) return invalid();
+  const next = links.filter((link) => link?.relation === "next");
+  if (!next.length) return;
+  const raw: unknown = next[0]?.url;
+  if (
+    next.length !== 1 ||
+    typeof raw !== "string" ||
+    !raw ||
+    raw.length > 8192 ||
+    /[\s\\#\u0000-\u001f]/.test(raw) ||
+    raw.startsWith("//")
+  )
+    return invalid();
+  const base = new URL("/api/fhir/", location.origin);
+  const previous = new URL(previousPath, base);
+  let url: URL;
+  try {
+    url = new URL(raw, previous);
+  } catch {
+    return invalid();
+  }
+  if (
+    url.origin !== base.origin ||
+    url.username ||
+    url.password ||
+    !url.search ||
+    url.href === previous.href ||
+    (url.pathname !== base.pathname + resource &&
+      url.pathname !== base.pathname)
+  )
+    return invalid();
+  for (const [key, value] of url.searchParams) {
+    if (/^(access_token|refresh_token|id_token|authorization)$/i.test(key))
+      return invalid();
+    if (
+      patient &&
+      /^(patient|subject)(:Patient)?$/.test(key) &&
+      value !== patient &&
+      value !== "Patient/" + patient
+    )
+      return invalid();
+  }
+  return url.pathname.slice(base.pathname.length) + url.search;
+}
+
+// Normalize only for loop detection. Fetch the original cursor unchanged.
+export function cursorKey(path: string) {
+  const url = new URL(path, new URL("/api/fhir/", location.origin));
+  const entries = [...url.searchParams.entries()].sort(
+    ([a, av], [b, bv]) => a.localeCompare(b) || av.localeCompare(bv),
+  );
+  return url.pathname + "?" + new URLSearchParams(entries).toString();
+}

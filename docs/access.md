@@ -6,7 +6,27 @@ The Korean source phrases are the keys in the [English catalog](../src/i18n/en.j
 
 ## Deployment modes
 
-Leaving all four `VITE_AUTH_*` settings **unset** preserves the original same-origin session and cookie behavior. In this mode the web client has no login gate. Supplying any of the four settings enables the gate for every route, including local examples. Incomplete configuration does not fall back to cookie mode. Each build uses one provider. Configure an identity broker such as Keycloak for users to choose among upstream providers.
+A build on a non-loopback host requires HTTPS and an explicit sign-in configuration. The public GitHub Pages demo is compiled separately with synthetic charts and disabled FHIR and PACS transport. Loopback development defaults to the same-origin proxy when no settings are present.
+
+For the release ZIP, edit the existing `openhealth-auth` JSON block in `index.html` before serving it. Replace these public example values with the ones from the identity provider. Never put client secrets, refresh tokens or patient information in this file.
+
+```html
+<script id="openhealth-auth" type="application/json">
+{
+  "mode": "oidc",
+  "issuer": "https://sso.example.org/realms/openhealth",
+  "clientId": "openhealth-web",
+  "scope": "openid profile health.read imaging.read",
+  "fhirRead": "health.read",
+  "dicomRead": "imaging.read",
+  "dicomWrite": "imaging.write"
+}
+</script>
+```
+
+The example grants read access only. Each configured operation requires all its space-separated scopes. The client reads the OAuth token response scope, using the requested scope if the provider omitted it. For provider mode, DICOM upload stays off unless a write scope is explicitly configured and granted. A change in granted scopes discards the previous workspace.
+
+For cookie sessions, set the JSON block to `{"mode":"gateway"}` only behind an authenticated reverse proxy. It must handle login, session expiry, sign-out, request authorization and CSRF protection for writes. Never expose an unguarded FHIR server through this mode. Build-time settings take precedence over the entire JSON block.
 
 ### Keycloak and other OpenID Connect providers
 
@@ -16,7 +36,10 @@ Use a public browser client with the authorization code flow and PKCE S256. For 
 VITE_AUTH_MODE=oidc
 VITE_AUTH_ISSUER=https://sso.example.org/realms/openhealth
 VITE_AUTH_CLIENT_ID=openhealth-web
-VITE_AUTH_SCOPE=openid profile
+VITE_AUTH_SCOPE=openid profile health.read imaging.read
+VITE_FHIR_READ_SCOPE=health.read
+VITE_DICOM_READ_SCOPE=imaging.read
+VITE_DICOM_WRITE_SCOPE=imaging.write
 ```
 
 1. In Keycloak create an OpenID Connect client with client authentication off, standard flow on and PKCE method S256. Disable implicit flow and direct access grants. Do not create a browser client secret.
@@ -33,6 +56,8 @@ Use `VITE_AUTH_MODE=oauth2` with the provider's issuer and public client ID. Set
 ## Session behavior
 
 - The callback validates a single-use state, with a ten-minute transaction lifetime. A tab-scoped record holds the PKCE verifier, state, nonce, configuration identifiers and a known route until the callback. Query parameters are removed before token exchange. Suppress query strings in proxy and application access logs.
-- Access and refresh tokens stay in memory. Reloading requires another sign-in. On supported providers the client refreshes before expiry. Failed refresh, expiry or a current-token HTTP 401 closes the protected UI and its workers. Save annotations before leaving. Sign-out clears this tab and uses the OIDC end-session endpoint when available. OAuth-only logout is local. Other open tabs have independent sessions.
-- Only the same-origin FHIR Patient and DICOMweb requests use the Bearer token. They omit cookies in this mode. Both APIs must accept that grant. Configure the gateway to validate issuer, audience, expiry, scopes and access to the requested person or study on **every** request. The client does not configure a server, protect static files or change backend authorization.
+- By default tokens stay in memory. **Keep me signed in on this device** opts into a maximum of 30 days on a personal browser profile. A shorter provider lifetime takes precedence. The provider must allow refresh tokens and should rotate them. When no refresh token is issued or persistent storage is unavailable, the login remains limited to the current tab.
+- The client stores an AES-GCM encrypted refresh credential in `localStorage` under `openhealth.oauth.v1`. It includes the subject, granted scopes and the original deadline. A non-exportable Web Crypto key stays in IndexedDB. The access token remains in memory. A reload requires a successful refresh. Web Locks serialize refresh requests across tabs. A sign-out or current-token 401 removes the saved session. An HTTP 403 denies the affected operation. OAuth-only sign-out clears the local session. OIDC also uses the provider end-session endpoint when available.
+- Use a dedicated origin, restrict scripts, and avoid this option on shared terminals. Code executing on the origin can still use the browser key. Encryption at rest does not prevent that. For shared installations prefer a backend session with secure HttpOnly cookies. See the [OWASP storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage).
+- FHIR and DICOMweb use same-origin paths. Bearer requests omit cookies. The server must validate issuer, audience, expiry, scopes, and authorization to each person or study for every page. Client-side controls alone cannot enforce access. Avoid logging query strings, grants, or responses.
 - Test the default build with `npm test`, then run `npm run test:auth` with the generated WASM modules available. The second command builds isolated test clients for both modes and intercepts synthetic provider and API requests in Chromium. It does not contact a real realm, patient API or PACS.

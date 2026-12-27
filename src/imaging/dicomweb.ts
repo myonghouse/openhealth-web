@@ -10,11 +10,12 @@ function uid(s: string) {
   return s;
 }
 async function dicomFetch(path: string, init: RequestInit) {
-  const access = accessToken();
+  const access = accessToken(init.method === "POST" ? "store" : "pacs");
   const headers = new Headers(init.headers);
   if (access) headers.set("Authorization", "Bearer " + access);
   const response = await fetch(path, {
     ...init,
+    referrerPolicy: "no-referrer",
     headers,
     credentials: access ? "omit" : "same-origin",
   });

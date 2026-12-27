@@ -8,9 +8,9 @@ A Korean and English React and TypeScript client for OpenHealth EMR, FHIR R4 and
 
 ## OpenHealth EMR
 
-[Open the synthetic demo](https://myonghouse.github.io/openhealth-web/) · [Chart and FHIR contract](docs/emr.md) · [Mobile preview](docs/emr-mobile.png)
+[Open the synthetic demo](https://myonghouse.github.io/openhealth-web/) · [Chart and FHIR contract](docs/emr.md) · [Dark mode](docs/emr-dark.png) · [Mobile preview](docs/emr-mobile.png)
 
-Open `/#emr` for a read-only patient chart, recent measurements, allergy history, orders, reports and a searchable timeline. The public demo uses fictional records only. The API build uses the configured session.
+Open `/#emr` for a read-only patient chart, measurement trends, allergy history, orders, reports and a searchable timeline. The public demo uses fictional records only. The API build uses the configured session.
 
 ![OpenHealth EMR with synthetic records](docs/emr.png)
 

@@ -7,10 +7,12 @@ import { fields, type Field } from "../types";
 
 export function PatientSearch({
   id,
+  compact = false,
   filtered,
   submit,
 }: {
   id: string;
+  compact?: boolean;
   filtered: boolean;
   submit: (field: Field, term: string) => void;
 }) {
@@ -63,7 +65,8 @@ export function PatientSearch({
           aria-label={tr("검색어")}
           value={query}
           maxLength={200}
-          placeholder={placeholder[field]}
+          placeholder={compact ? tr("검색어") : placeholder[field]}
+          title={placeholder[field]}
           onChange={(e) => setQuery(e.target.value)}
         />
         {(query || filtered) && (

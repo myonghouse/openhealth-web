@@ -1,8 +1,14 @@
 # OpenHealth EMR on the web
 
-[Desktop](emr.png) · [Mobile](emr-mobile.png) · [Access and sign-in](access.md)
+[Desktop](emr.png) · [Dark mode](emr-dark.png) · [Mobile](emr-mobile.png) · [Access and sign-in](access.md)
 
 The EMR is a read-only chart. Open `/#emr`, select a patient, then use Overview, Timeline or an individual category. On narrow screens the section menu exposes the remaining categories. Open a row for its FHIR JSON. Search runs on loaded entries. The imaging workspace opens separately and does not automatically load a study from an ImagingStudy reference.
+
+## Navigating the chart
+
+On desktop, use the left sidebar for workspace links and chart shortcuts. Collapse the patient list beside the patient name for a wider chart. In a compact window, use **More** for additional categories. The chart follows the system appearance. The allergy heading opens the full allergy list.
+
+Overview and Trends show the three most recent distinct measurement labels from loaded final, amended or corrected observations. Each sparkline uses up to 24 dated numeric readings for the same label, first coding and unit, spaced by time. Components, thresholds and text values are shown without a graph. Each graph has its own scale. Open a card and expand **Recent readings** to select a date and inspect its FHIR JSON. These are loaded observations only. Check the partial results indicator and open Trends to load additional pages.
 
 ## Server contract
 

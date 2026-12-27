@@ -57,6 +57,7 @@ test("EMR queries use the selected patient and ignore late responses", async ({
   await page.locator(".patient").filter({ hasText: "Demo b" }).click();
   await expect(page.locator(".emr-banner")).toContainText("Demo b");
   await expect(page.locator(".emr-metrics")).toContainText("Reading b");
+  await expect(page.locator(".emr-trend")).toHaveCount(0);
   await expect(page.locator(".emr-alert")).toContainText("일부 결과");
   await page.waitForTimeout(500);
   await expect(page.locator(".emr-record")).not.toContainText("Reading a");
@@ -188,4 +189,105 @@ test("failed refresh removes the old values but preserves unrelated categories",
   await expect(page.locator(".emr-record")).not.toContainText("Reading a");
   await page.getByLabel("차트 항목").selectOption("Condition");
   await expect(page.locator(".emr-card")).toContainText("표시할 기록 없음");
+});
+
+test("EMR layout adapts to compact and dark windows without losing navigation", async ({
+  page,
+}) => {
+  await fakeServer(page);
+  await page.goto("/#emr");
+  await page.getByLabel("데이터 출처").selectOption("sample");
+  await expect(page.locator(".emr-trend")).toHaveCount(3);
+  await page.getByLabel("언어").selectOption("en");
+  await page.setViewportSize({ width: 1440, height: 940 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator(".emr-metrics")).toContainText("10 readings");
+  await page.evaluate(() => document.fonts.ready);
+  if (process.env.OH_CAPTURE_EMR)
+    await page.screenshot({
+      path: "docs/emr-dark.png",
+      animations: "disabled",
+    });
+  await page.locator(".emr-metrics button").first().click();
+  await page.locator(".emr-history summary").click();
+  await page.locator(".emr-history button").nth(1).click();
+  await expect(page.locator(".emr-reading")).toContainText("2026-10-19");
+  await expect(page.locator(".emr-json")).toContainText("2026-10-19");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Hide patients" }).click();
+  await expect(page.locator(".directory")).toBeHidden();
+  await page
+    .locator(".emr-shortcuts")
+    .getByRole("button", { name: "Medications" })
+    .click();
+  await expect(page.locator(".emr-filter")).toContainText("Medications");
+  await page.getByRole("button", { name: "Show patients" }).click();
+  await page.locator(".patient").nth(1).click();
+  await expect(page.locator(".emr-trend")).toHaveCount(3);
+  await page
+    .locator(".emr-nav")
+    .getByRole("button", { name: "Trends" })
+    .click();
+  await expect(page.locator(".emr-filter")).toContainText("Observations");
+  await page.locator(".emr-nav button").first().click();
+  for (const width of [1280, 1101, 1024, 811, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    if (width === 768 && (await page.locator(".directory").isVisible()))
+      await page.locator(".patient").first().click();
+    await expect(page.locator(".emr-metrics")).toBeVisible();
+    const overflow = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          ".emr-bar,.emr-nav,.emr-nav button,.emr-banner,.emr-body,.emr-event,.emr-metrics button,.list-head,.emr-layout,.emr-record",
+        ),
+      ]
+        .filter((el) => el.scrollWidth > el.clientWidth + 1)
+        .map((el) => el.className || el.textContent),
+    );
+    expect(overflow, String(width)).toEqual([]);
+    if (width <= 390)
+      await expect(page.locator(".emr-nav button:visible")).toHaveCount(2);
+  }
+});
+
+test("trends use compatible quantities and actual dates from the selected chart", async ({
+  page,
+}) => {
+  await fakeServer(page);
+  await page.route("**/api/fhir/Observation?*", (route) => {
+    const reading = (
+      id: string,
+      day: string,
+      unit = "kg",
+      code = "mass",
+      status = "final",
+      comparator?: string,
+    ) => ({
+      resourceType: "Observation",
+      id,
+      status,
+      subject: { reference: "Patient/a" },
+      code: { text: "Weight", coding: [{ system: "urn:example", code }] },
+      effectiveDateTime: day,
+      valueQuantity: { value: 55, unit, comparator },
+    });
+    return route.fulfill({
+      json: bundle([
+        reading("a", "2026-09-20"),
+        reading("b", "2026-09-19", "lb"),
+        reading("c", "2026-09-18", "kg", "different"),
+        reading("d", "2026-09-17", "kg", "mass", "preliminary"),
+        reading("e", "2026-09-16", "kg", "mass", "final", "<"),
+        reading("f", "2026-09-15"),
+        reading("g", "2026-09-10"),
+        reading("h", ""),
+      ]),
+    });
+  });
+  await page.goto("/#emr");
+  await expect(page.locator(".emr-metrics")).toContainText("3회");
+  await expect(page.locator(".emr-trend path[stroke]")).toHaveAttribute(
+    "d",
+    "M4,23 L120,23 L236,23",
+  );
 });

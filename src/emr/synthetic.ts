@@ -17,24 +17,26 @@ export function synthetic(kind: Kind, id: string) {
       },
     ],
     Observation: [
-      ...Array.from({ length: 6 }, (_, i) => ({
+      ...[0, 8, 7, 3, 11, 2, 5, 6, 1, 9].map((offset, i) => ({
         code: { text: t("맥박", "Pulse") },
-        valueQuantity: { value: 65 + ((index + i * 7) % 13), unit: "/min" },
+        valueQuantity: { value: 65 + ((index + offset) % 13), unit: "/min" },
         effectiveDateTime: "2026-10-" + (20 - i),
         status: "final",
       })),
-      {
+      ...[0, 0.4, 0.2, 0.7, 0.9, 0.6, 1, 1.2, 1, 1.5].map((delta, i) => ({
         code: { text: t("체중", "Weight") },
-        valueQuantity: { value: 56 + (index % 19), unit: "kg" },
-        effectiveDateTime: "2026-10-20",
+        valueQuantity: { value: 56 + (index % 19) + delta, unit: "kg" },
+        effectiveDateTime: "2026-10-" + (20 - i),
         status: "final",
-      },
-      {
-        code: { text: t("체온", "Temperature") },
-        valueQuantity: { value: 36.5, unit: "°C" },
-        effectiveDateTime: "2026-10-20",
-        status: "final",
-      },
+      })),
+      ...[36.5, 36.4, 36.6, 36.5, 36.7, 36.3, 36.6, 36.7, 36.6, 36.5].map(
+        (value, i) => ({
+          code: { text: t("체온", "Temperature") },
+          valueQuantity: { value, unit: "°C" },
+          effectiveDateTime: "2026-10-" + (20 - i),
+          status: "final",
+        }),
+      ),
     ],
     Condition: [
       {

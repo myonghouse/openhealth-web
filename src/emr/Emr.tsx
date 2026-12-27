@@ -2,10 +2,14 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
+  Box,
+  PanelLeft,
+  ClipboardPlus,
+  PanelLeftClose,
   ArrowLeft,
-  ArrowUpRight,
   CalendarDays,
   ClipboardList,
+  ChevronDown,
   ChevronRight,
   ChartNoAxesCombined,
   FileText,
@@ -37,6 +41,7 @@ import { PatientList } from "@/patients/PatientList";
 import { Avatar, gender, Profile } from "@/Profile";
 import type { Detail, Source } from "@/types";
 import { useClinical, type Kind, type ClinicalItem } from "./clinical";
+import { ReadingHistory, TrendCards } from "./TrendCards";
 import "./emr.css";
 
 const demo = import.meta.env.VITE_PUBLIC_DEMO === "true";
@@ -93,7 +98,6 @@ function useLabels() {
   };
 }
 export default function Emr() {
-  const t = useT();
   const [source, set] = useState<Source>(
     demo ||
       import.meta.env.MODE === "demo" ||
@@ -101,23 +105,85 @@ export default function Emr() {
       ? "sample"
       : "api",
   );
+  return <Directory key={source} source={source} set={set} />;
+}
+type Tab = Kind | "summary" | "timeline" | "profile";
+function Workspace({
+  source,
+  set,
+  tab,
+  select,
+  ready,
+}: {
+  source: Source;
+  set: (value: Source) => void;
+  tab: Tab;
+  select: (id: Tab) => void;
+  ready: boolean;
+}) {
+  const t = useT(),
+    labels = useLabels();
   return (
-    <div className="emr">
-      <header className="emr-bar">
-        <span className="emr-brand">
-          <Activity aria-hidden />
+    <header className="emr-bar">
+      <div className="emr-brand">
+        <Activity aria-hidden />
+        <span>
           OpenHealth <strong>EMR</strong>
         </span>
-        <nav>
-          <Link to="/">
-            <UsersRound />
-            {t("환자 검색", "Patients")}
-          </Link>
-          <Link to="/imaging">
-            <ScanLine />
-            {t("영상 뷰어", "Imaging")}
-          </Link>
-        </nav>
+      </div>
+      <nav aria-label={t("작업 공간", "Workspace")}>
+        <h2>{t("작업 공간", "Workspace")}</h2>
+        <button
+          title={t("환자 차트", "Patient chart")}
+          onClick={() => select("summary")}
+          aria-current="page"
+        >
+          <ClipboardPlus />
+          <span>{t("환자 차트", "Patient chart")}</span>
+        </button>
+        <Link to="/" title={t("환자 검색", "Find patients")}>
+          <UsersRound />
+          <span>{t("환자 검색", "Find patients")}</span>
+        </Link>
+        <Link to="/imaging" title={t("영상 뷰어", "DICOM viewer")}>
+          <ScanLine />
+          <span>{t("영상 뷰어", "DICOM viewer")}</span>
+        </Link>
+        <Link to="/anatomy" title={t("3D 해부학", "3D anatomy")}>
+          <Box />
+          <span>{t("3D 해부학", "3D anatomy")}</span>
+        </Link>
+      </nav>
+      <nav
+        className="emr-shortcuts"
+        aria-label={t("차트 바로가기", "Chart shortcuts")}
+      >
+        <h2>{t("차트 바로가기", "Chart shortcuts")}</h2>
+        {(
+          [
+            "Condition",
+            "AllergyIntolerance",
+            "MedicationRequest",
+            "ServiceRequest",
+            "DiagnosticReport",
+          ] as const
+        ).map((kind) => {
+          const Icon = icons[kind];
+          return (
+            <button
+              title={labels[kind]}
+              disabled={!ready}
+              key={kind}
+              aria-pressed={ready && tab === kind}
+              onClick={() => select(kind)}
+            >
+              <Icon />
+              <span>{labels[kind]}</span>
+            </button>
+          );
+        })}
+      </nav>
+      <footer>
         <div className="emr-source">
           {demo ? (
             <span>{t("합성 데이터 전용", "Synthetic data only")}</span>
@@ -133,13 +199,22 @@ export default function Emr() {
           )}
         </div>
         <Account />
-      </header>
-      <Directory source={source} key={source} sample={() => set("sample")} />
-    </div>
+      </footer>
+    </header>
   );
 }
-function Directory({ source, sample }: { source: Source; sample: () => void }) {
+function Directory({
+  source,
+  set,
+}: {
+  source: Source;
+  set: (value: Source) => void;
+}) {
   const t = useT();
+  const [collapsed, collapse] = useState(false);
+  const [location, navigate] = useState<{ patient?: string; tab: Tab }>({
+    tab: "summary",
+  });
   const {
     page,
     detail,
@@ -165,62 +240,79 @@ function Directory({ source, sample }: { source: Source; sample: () => void }) {
         {t("다시 시도", "Retry")}
       </Button>
       {source === "api" && (
-        <Button onClick={sample}>{t("샘플 열기", "Open sample")}</Button>
+        <Button onClick={() => set("sample")}>
+          {t("샘플 열기", "Open sample")}
+        </Button>
       )}
     </div>
   );
+  const id = detail?.row.id;
+  const tab = id === location.patient ? location.tab : "summary";
+  const select = (tab: Tab) => navigate({ patient: id, tab });
   return (
-    <main className={"emr-layout" + (mobileDetail ? " has-patient" : "")}>
-      <aside>
-        <div className="emr-search">
-          <PatientSearch
-            id="emr-search"
-            filtered={!!criteria.query}
-            submit={(field, query) =>
-              send({ ...defaults, field, query, type: "search" })
-            }
-          />
-        </div>
-        {page && (page.rows.length || page.hasMore || page.moreError) ? (
-          <PatientList {...{ page, criteria, send, pending, selected }} />
-        ) : pending ? (
-          <Loading />
-        ) : error ? (
-          failure
-        ) : (
-          <div className="emr-center">
-            <UserRound />
-            {t("검색 결과 없음", "No patients found")}
+    <div
+      className={
+        "emr" + (collapsed && detail && !pending && !error ? " is-wide" : "")
+      }
+    >
+      <Workspace
+        {...{ source, set, tab, select }}
+        ready={!!detail && !pending && !error}
+      />
+      <main className={"emr-layout" + (mobileDetail ? " has-patient" : "")}>
+        <aside id="emr-directory">
+          <div className="emr-search">
+            <PatientSearch
+              id="emr-search"
+              compact
+              filtered={!!criteria.query}
+              submit={(field, query) =>
+                send({ ...defaults, field, query, type: "search" })
+              }
+            />
           </div>
-        )}
-      </aside>
-      <section className="emr-record">
-        <Button
-          className="emr-back"
-          variant="ghost"
-          onClick={() => setMobileDetail(false)}
-        >
-          <ArrowLeft />
-          {t("환자 목록", "Patients")}
-        </Button>
-        {pending ? (
-          <Loading />
-        ) : error ? (
-          failure
-        ) : detail ? (
-          <Chart
-            key={detail.row.id + "-" + language}
-            detail={detail}
-            source={source}
-          />
-        ) : (
-          <div className="emr-center">
-            <LibraryBig />
-            {t("환자를 선택하세요", "Select a patient")}
-          </div>
-        )}
-      </section>
-    </main>
+          {page && (page.rows.length || page.hasMore || page.moreError) ? (
+            <PatientList {...{ page, criteria, send, pending, selected }} />
+          ) : pending ? (
+            <Loading />
+          ) : error ? (
+            failure
+          ) : (
+            <div className="emr-center">
+              <UserRound />
+              {t("검색 결과 없음", "No patients found")}
+            </div>
+          )}
+        </aside>
+        <section className="emr-record">
+          <Button
+            className="emr-back"
+            variant="ghost"
+            onClick={() => setMobileDetail(false)}
+          >
+            <ArrowLeft />
+            {t("환자 목록", "Patients")}
+          </Button>
+          {pending ? (
+            <Loading />
+          ) : error ? (
+            failure
+          ) : detail ? (
+            <Chart
+              key={detail.row.id + "-" + language}
+              {...{ tab, select, collapsed, collapse }}
+              detail={detail}
+              source={source}
+            />
+          ) : (
+            <div className="emr-center">
+              <LibraryBig />
+              {t("환자를 선택하세요", "Select a patient")}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
   );
 }
 function Loading() {
@@ -232,7 +324,21 @@ function Loading() {
     </div>
   );
 }
-function Chart({ detail, source }: { detail: Detail; source: Source }) {
+function Chart({
+  detail,
+  source,
+  tab,
+  select,
+  collapsed,
+  collapse,
+}: {
+  detail: Detail;
+  source: Source;
+  tab: Tab;
+  select: (id: Tab) => void;
+  collapsed: boolean;
+  collapse: (value: boolean) => void;
+}) {
   const t = useT(),
     labels = useLabels();
   const locale = useLocale();
@@ -245,14 +351,15 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
       : value;
   const { row } = detail;
   const data = useClinical(row.id, source);
-  const [tab, select] = useState<Kind | "summary" | "timeline" | "profile">(
-    "summary",
-  );
   const [selection, setSelection] =
     useState<Pick<ClinicalItem, "kind" | "id">>();
   const open = (item?: ClinicalItem) =>
     setSelection(item && { kind: item.kind, id: item.id });
   const [phrase, filter] = useState("");
+  useEffect(() => {
+    filter("");
+    setSelection(undefined);
+  }, [tab]);
   const busy = data.some((d) => d.query.isFetching);
   // useClinical always returns the same eight categories in fixed order.
   const live = useMemo(
@@ -273,21 +380,26 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
   const record =
     selection &&
     live.find((r) => r.kind === selection.kind && r.id === selection.id);
-  const current = live.filter(
-    (r) =>
-      !["entered-in-error", "refuted", "cancelled", "revoked"].includes(
-        r.status,
+  const current = useMemo(
+    () =>
+      live.filter(
+        (r) =>
+          !["entered-in-error", "refuted", "cancelled", "revoked"].includes(
+            r.status,
+          ),
       ),
+    [live],
   );
-  const results = current.filter(
-    (r) =>
-      r.kind === "Observation" &&
-      r.value &&
-      ["final", "amended", "corrected"].includes(r.status),
+  const results = useMemo(
+    () =>
+      current.filter(
+        (r) =>
+          r.kind === "Observation" &&
+          r.value &&
+          ["final", "amended", "corrected"].includes(r.status),
+      ),
+    [current],
   );
-  const latest = [...new Map(results.map((r) => [r.title, 0])).keys()]
-    .slice(0, 3)
-    .map((title) => results.find((r) => r.title === title)!);
   const meta = data.find((d) => d.kind === tab)?.query;
   const paged = tab === "timeline" ? data : data.filter((d) => d.kind === tab);
   const loadable = paged.filter(
@@ -317,11 +429,7 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
         ].some((v) => v.toLowerCase().includes(needle))),
   );
   const alerts = data.filter((d) => d.query.isError || d.partial);
-  const choose = (id: typeof tab) => {
-    select(id);
-    filter("");
-    open(undefined);
-  };
+  const choose = select;
   const allergies = current.filter((x) => x.kind === "AllergyIntolerance");
   const display = (r: ClinicalItem) => {
     const Icon = icons[r.kind];
@@ -361,7 +469,10 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
         <h3>
           <button onClick={() => choose(next)}>
             {title}
-            <ArrowUpRight />
+            <span>
+              {t("전체 보기", "View all")}
+              <ChevronRight />
+            </span>
           </button>
         </h3>
         {list.length ? (
@@ -389,6 +500,20 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
   return (
     <>
       <div className="emr-banner">
+        <button
+          type="button"
+          className="emr-toggle"
+          aria-label={
+            collapsed
+              ? t("환자 목록 표시", "Show patients")
+              : t("환자 목록 숨기기", "Hide patients")
+          }
+          aria-expanded={!collapsed}
+          aria-controls="emr-directory"
+          onClick={() => collapse(!collapsed)}
+        >
+          {collapsed ? <PanelLeft /> : <PanelLeftClose />}
+        </button>
         <Avatar row={row} />
         <div>
           <h1>{row.name}</h1>
@@ -397,6 +522,23 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
               .filter(Boolean)
               .join("   ·   ")}
           </p>
+          <button
+            className={"emr-allergy" + (allergies.length ? " listed" : "")}
+            onClick={() => choose("AllergyIntolerance")}
+          >
+            <ShieldAlert />
+            <b>{labels.AllergyIntolerance}</b>
+            <span>
+              {allergies
+                .map(
+                  (r) =>
+                    r.title +
+                    (r.status ? " (" + statusLabel(r.status) + ")" : ""),
+                )
+                .join(", ") || t("기록 미확인", "No confirmed record")}
+            </span>
+            <ChevronRight />
+          </button>
         </div>
         <div className="emr-right">
           <span>
@@ -421,24 +563,37 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
       <div className="emr-nav">
         {navigation("summary", t("요약", "Overview"), <ChartNoAxesCombined />)}
         {navigation("timeline", t("진료 이력", "Timeline"), <CalendarDays />)}
-        {data.map((d) => navigation(d.kind, labels[d.kind]))}
+        {navigation("Observation", t("측정 추이", "Trends"))}
+        {navigation("Encounter", labels.Encounter)}
+        {navigation("ImagingStudy", labels.ImagingStudy)}
         {navigation("profile", t("환자 정보", "Profile"))}
-        <select
-          className="emr-sections"
-          aria-label={t("차트 항목", "Chart section")}
-          value={tab === "summary" || tab === "timeline" ? "" : tab}
-          onChange={(e) => choose(e.target.value as typeof tab)}
-        >
-          <option value="" disabled>
-            {t("차트 항목", "Sections")}
-          </option>
-          {data.map(({ kind }) => (
-            <option value={kind} key={kind}>
-              {labels[kind]}
+        <label className="emr-more">
+          <span aria-hidden>{t("더 보기", "More")}</span>
+          <span aria-hidden>
+            {tab === "profile"
+              ? t("환자 정보", "Profile")
+              : tab === "summary" || tab === "timeline"
+                ? ""
+                : labels[tab]}
+          </span>
+          <ChevronDown aria-hidden />
+          <select
+            className="emr-sections"
+            aria-label={t("차트 항목", "Chart section")}
+            value={tab === "summary" || tab === "timeline" ? "" : tab}
+            onChange={(e) => choose(e.target.value as typeof tab)}
+          >
+            <option value="" disabled>
+              {t("더 보기", "More")}
             </option>
-          ))}
-          <option value="profile">{t("환자 정보", "Profile")}</option>
-        </select>
+            {data.map(({ kind }) => (
+              <option value={kind} key={kind}>
+                {labels[kind]}
+              </option>
+            ))}
+            <option value="profile">{t("환자 정보", "Profile")}</option>
+          </select>
+        </label>
       </div>
       <div className="emr-body" key={tab}>
         {alerts.length > 0 && (
@@ -463,49 +618,20 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
         )}
         {tab === "summary" ? (
           <>
-            <button
-              className={"emr-allergy" + (allergies.length ? " listed" : "")}
-              onClick={() => choose("AllergyIntolerance")}
-            >
-              <ShieldAlert />
-              <b>{labels.AllergyIntolerance}</b>
-              <span>
-                {allergies
-                  .map(
-                    (r) =>
-                      r.title +
-                      (r.status ? " (" + statusLabel(r.status) + ")" : ""),
-                  )
-                  .join(", ") || t("기록 미확인", "No confirmed record")}
-              </span>
-              <ChevronRight />
-            </button>
-            {latest.length > 0 && (
-              <div className="emr-metrics">
-                {latest.map((item) => (
-                  <button key={item.id} onClick={() => open(item)}>
-                    <span>
-                      <HeartPulse />
-                      {item.title}
-                    </span>
-                    <strong>{item.value}</strong>
-                    <small>{item.date.slice(0, 10)}</small>
-                  </button>
-                ))}
-              </div>
-            )}
+            <TrendCards results={results} open={open} />
             <div className="emr-grid">
               <div>
                 {group(
                   "Encounter",
                   t("최근 기록", "Recent activity"),
-                  current.filter((r) => r.kind !== "Observation").slice(0, 5),
+                  current
+                    .filter(
+                      (r) =>
+                        r.kind !== "Observation" &&
+                        r.kind !== "AllergyIntolerance",
+                    )
+                    .slice(0, 6),
                   "timeline",
-                )}
-                {group(
-                  "DiagnosticReport",
-                  labels.DiagnosticReport,
-                  byKind("DiagnosticReport"),
                 )}
               </div>
               <div>
@@ -529,6 +655,9 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
           </div>
         ) : (
           <>
+            {tab === "Observation" && (
+              <TrendCards results={results} open={open} />
+            )}
             <div className="emr-filter">
               <h2>
                 {tab === "timeline" ? t("진료 이력", "Timeline") : labels[tab]}
@@ -613,13 +742,28 @@ function Chart({ detail, source }: { detail: Detail; source: Source }) {
           if (!visible) open(undefined);
         }}
       >
-        <DialogContent className="max-h-[86dvh] overflow-auto">
+        <DialogContent className="emr-dialog max-h-[86dvh] overflow-auto">
           {record && (
             <>
               <DialogTitle>{record.title}</DialogTitle>
               <DialogDescription>
                 {row.name} · {row.id} · {record.kind}
               </DialogDescription>
+              <div className="emr-reading">
+                {record.value && <strong>{record.value}</strong>}
+                <span>
+                  {[
+                    labels[record.kind],
+                    statusLabel(record.status),
+                    record.date,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+              {record.kind === "Observation" && results.includes(record) && (
+                <ReadingHistory record={record} results={results} open={open} />
+              )}
               <div className="emr-json">
                 <JsonView text={JSON.stringify(record.raw, null, 2)} />
               </div>

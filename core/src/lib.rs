@@ -7,6 +7,8 @@ use wasm_bindgen::prelude::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod ffi;
+mod fhir_r4;
+mod search;
 
 // Preserve the combined Apple library's existing imaging ABI.
 #[cfg(not(target_arch = "wasm32"))]
@@ -41,14 +43,6 @@ fn elements(value: &Value) -> &[Value] {
     value.as_array().map(Vec::as_slice).unwrap_or_default()
 }
 
-fn valid_id(id: &str) -> bool {
-    (1..=64).contains(&id.len())
-        && !matches!(id, "." | "..")
-        && id
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'.')
-}
-
 fn name_of(name: &Value) -> String {
     let label = text(&name["text"]);
     if !label.is_empty() {
@@ -70,7 +64,7 @@ impl Patient {
         }
         let id = resource["id"]
             .as_str()
-            .filter(|id| valid_id(id))
+            .filter(|id| fhir_r4::valid_id(id))
             .ok_or("invalid_id")?;
         let names = elements(&resource["name"]);
         let name = names
@@ -161,7 +155,7 @@ enum Command {
     Clear,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 enum Field {
     Name,
@@ -176,6 +170,7 @@ pub struct PatientIndex {
     by_id: HashMap<String, usize>,
     total: usize,
     bytes: usize,
+    matches: Option<search::Matches>,
 }
 
 fn parse(data: &[u8]) -> Result<Value> {
@@ -246,6 +241,7 @@ impl PatientIndex {
             by_id,
             total,
             bytes: data.len(),
+            matches: None,
         };
         Ok(json!({"loaded":self.patients.len(),"total":total}))
     }
@@ -285,6 +281,7 @@ impl PatientIndex {
         for (i, p) in merged.iter().enumerate() {
             *self.by_id.get_mut(&p.row.id).unwrap() = i;
         }
+        self.matches = None;
         self.patients = merged;
         self.total = self.total.max(page.total).max(count);
         self.bytes += page.bytes;
@@ -318,45 +315,7 @@ impl PatientIndex {
                 limit,
                 descending,
             } => {
-                if !(1..=100).contains(&limit) || query.len() > 1024 {
-                    return Err("invalid_query");
-                }
-                let q = query.trim();
-                let loaded = self.patients.len();
-                let mut rows = Vec::with_capacity(limit);
-                let at = |i: usize| &self.patients[if descending { loaded - 1 - i } else { i }];
-                // Paging a sorted search set touches only the visible rows, even near its end.
-                let count = if q.is_empty() {
-                    rows.extend((offset..loaded).take(limit).map(|i| &at(i).row));
-                    loaded
-                } else if matches!(field, Field::Id) {
-                    if let Some(&i) = self.by_id.get(q) {
-                        if offset == 0 {
-                            rows.push(&self.patients[i].row);
-                        }
-                        1
-                    } else {
-                        0
-                    }
-                } else {
-                    let folded = q.to_lowercase();
-                    let mut count = 0;
-                    for p in (0..loaded).map(at) {
-                        let matched = match field {
-                            Field::Name => p.search_name.contains(&folded),
-                            Field::Identifier => p.identifiers.iter().any(|v| v == q),
-                            Field::Id => unreachable!(),
-                        };
-                        if matched {
-                            if count >= offset && rows.len() < limit {
-                                rows.push(&p.row);
-                            }
-                            count += 1;
-                        }
-                    }
-                    count
-                };
-                Ok(json!({"rows": rows, "count": count, "loaded": loaded, "total": self.total}))
+                self.page(field, &query, offset, limit, descending)
             }
         }
     }

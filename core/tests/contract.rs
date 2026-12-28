@@ -131,3 +131,22 @@ fn append_merges_search_pages_and_rejects_duplicate_ids_atomically() {
     }
     assert_eq!(page(&mut i, "name", "", 0, true)["rows"][0]["id"], "e");
 }
+
+#[test]
+fn cached_matches_follow_page_order_and_invalidate_after_append_and_clear() {
+    let mut i = PatientIndex::new();
+    let entry = |id: &str| json!({"resource":{"resourceType":"Patient","id":id,"name":[{"text":format!("Kim {id}")}]}});
+    load(&mut i, json!([entry("b"), entry("c")]));
+    assert_eq!(page(&mut i, "name", "kim", 0, false)["rows"][0]["id"], "b");
+    assert_eq!(page(&mut i, "name", "kim", 0, true)["rows"][0]["id"], "c");
+    call(
+        &mut i,
+        json!({"op":"append"}),
+        json!({"resourceType":"Bundle","type":"searchset","entry":[entry("a")]}),
+    );
+    assert_eq!(page(&mut i, "name", "kim", 0, false)["rows"][0]["id"], "a");
+    assert_eq!(page(&mut i, "identifier", "kim", 0, false)["count"], 0);
+    assert_eq!(page(&mut i, "name", "kim", 1, true)["rows"][0]["id"], "b");
+    call(&mut i, json!({"op":"clear"}), Value::Null);
+    assert_eq!(page(&mut i, "name", "kim", 0, false)["count"], 0);
+}

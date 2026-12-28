@@ -279,6 +279,9 @@ export default function Inspector({
             </option>
           ))}
         </select>
+        {item.status === "검토 완료" && (
+          <small>{tr("이 ROI의 검토 표시입니다. 판독 서명과 수신 확인은 별도로 진행하세요.")}</small>
+        )}
         <TextEdit {...{ item, edit }} field="note" />
         <div className="rv-line">
           <b>

@@ -1,4 +1,5 @@
 {
+  "내 기록": "My records",
   "샘플 데이터": "Sample data",
   "서버에 연결할 수 없습니다. API 연결을 확인하세요.": "Cannot reach the server. Check the API connection.",
   "응답 시간이 초과되었습니다.": "The request timed out.",
@@ -377,6 +378,7 @@
   "두 검사 모두 발급기관이 비어 있어도 ID가 같으면 목록에 표시됩니다. 동일 환자인지 확인하세요. 검사별 촬영 조건과 신호 단위가 다를 수 있습니다. 히트맵을 직접 빼거나 자동 정합하지 않습니다.": "Studies with matching IDs and two empty issuers also appear. Verify the patient. Acquisition settings and units may differ. Heatmaps are not subtracted or automatically registered.",
   "추적 중": "Following",
   "검토 완료": "Reviewed",
+  "이 ROI의 검토 표시입니다. 판독 서명과 수신 확인은 별도로 진행하세요.": "ROI reviewed only. Report signing and acknowledgement are separate.",
   "신호": "Signal",
   "휘도": "Luminance",
   "주석": "Annotations",

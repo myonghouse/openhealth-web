@@ -74,10 +74,14 @@ export async function retrieve(
   series: string,
   signal: AbortSignal,
   progress: (text: string) => void,
+  instanceUid?: string,
 ) {
   const path =
     "/studies/" + uid(study) + "/series/" + uid(series) + "/instances";
-  const refs = await query(path, signal);
+  const refs: Tags[] =
+    instanceUid === undefined
+      ? await query(path, signal)
+      : [{ "00080018": { Value: [uid(instanceUid)] } }];
   if (!refs.length) throw Error("empty");
   const ids: string[][] = [];
   const files: File[] = [];

@@ -1,4 +1,194 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+  transitions,
+  customFields,
+  validFields,
+  type EmrEvent,
+  type EmrKind,
+} from "../src/emr/integratedModel";
+
+test("integrated record transitions preserve workflow order", () => {
+  const history = (kind: EmrKind, actions: string[]) =>
+    actions.map(
+      (action, index) =>
+        ({
+          kind,
+          action,
+          version: index + 1,
+          recordId: "record",
+          requestId: "request",
+          fields: {},
+          actor: "actor",
+          recordedAt: "2026-12-28T00:00:00Z",
+        }) satisfies EmrEvent,
+    );
+  expect(transitions(history("CONSENT", ["CREATE"]))).toEqual(["REVOKE"]);
+  expect(transitions(history("APPOINTMENT", ["CREATE"]))).toEqual([
+    "CHECK_IN",
+    "RESCHEDULE",
+    "CANCEL",
+    "NO_SHOW",
+  ]);
+  expect(transitions(history("APPOINTMENT", ["CREATE", "CHECK_IN"]))).toEqual([
+    "START",
+    "CANCEL",
+  ]);
+  expect(
+    transitions(history("APPOINTMENT", ["CREATE", "CHECK_IN", "START"])),
+  ).toEqual(["COMPLETE"]);
+  expect(
+    transitions(
+      history("APPOINTMENT", ["CREATE", "CHECK_IN", "START", "COMPLETE"]),
+    ),
+  ).toEqual([]);
+  expect(transitions(history("SOAP", ["CREATE"]))).toEqual(["FINALIZE"]);
+  expect(
+    transitions(history("SOAP", ["CREATE", "FINALIZE", "ADDENDUM"])),
+  ).toEqual(["ADDENDUM"]);
+  for (const kind of ["LAB", "IMAGING"] as const) {
+    expect(transitions(history(kind, ["CREATE"]))).toEqual([
+      "REPORT",
+      "CANCEL",
+    ]);
+    expect(transitions(history(kind, ["CREATE", "REPORT"]))).toEqual([
+      "ACKNOWLEDGE",
+    ]);
+    expect(
+      transitions(history(kind, ["CREATE", "REPORT", "ACKNOWLEDGE"])),
+    ).toEqual(["AMEND"]);
+    expect(
+      transitions(history(kind, ["CREATE", "REPORT", "ACKNOWLEDGE", "AMEND"])),
+    ).toEqual(["ACKNOWLEDGE"]);
+    expect(transitions(history(kind, ["CREATE", "CANCEL"]))).toEqual([]);
+  }
+  for (const kind of ["REFERRAL", "FOLLOW_UP", "GOAL"] as const)
+    expect(transitions(history(kind, ["CREATE"]))).toContain("COMPLETE");
+  expect(transitions(history("ADMISSION", ["CREATE"]))).toContain("DISCHARGE");
+  expect(transitions(history("ADMISSION", ["CREATE", "DISCHARGE"]))).toEqual(
+    [],
+  );
+});
+
+test("integrated forms enforce required fields and UTC appointments", () => {
+  expect(validFields("PATIENT", "CREATE", { title: " " })).toBe(false);
+  expect(validFields("PATIENT", "CREATE", { title: "Chart" })).toBe(true);
+  expect(
+    validFields("SOAP", "CREATE", {
+      title: "Visit",
+      subjective: "s",
+      objective: "o",
+      assessment: "a",
+    }),
+  ).toBe(false);
+  expect(
+    validFields("SOAP", "CREATE", {
+      title: "Visit",
+      subjective: "s",
+      objective: "o",
+      assessment: "a",
+      plan: "p",
+    }),
+  ).toBe(true);
+  expect(
+    validFields("VITAL", "CREATE", { title: "Pulse", value: "0", unit: "bpm" }),
+  ).toBe(true);
+  expect(validFields("VITAL", "CREATE", { title: "Pulse", value: "0" })).toBe(
+    false,
+  );
+  expect(
+    validFields("APPOINTMENT", "CREATE", {
+      title: "Visit",
+      start: "2026-12-28T10:00:00+09:00",
+      clinician: "Clinician",
+    }),
+  ).toBe(false);
+  expect(
+    validFields("APPOINTMENT", "CREATE", {
+      title: "Visit",
+      start: "2026-12-28T01:00:00Z",
+      clinician: "Clinician",
+    }),
+  ).toBe(true);
+  expect(
+    validFields("PRESCRIPTION", "CREATE", {
+      title: "Rx",
+      reviewed: "false",
+      dose: "1",
+      route: "oral",
+    }),
+  ).toBe(false);
+  expect(
+    validFields("PRESCRIPTION", "CREATE", {
+      title: "Rx",
+      reviewed: "true",
+      dose: "1",
+      route: "oral",
+    }),
+  ).toBe(true);
+  expect(validFields("CUSTOM", "CREATE", { title: "Record" })).toBe(false);
+  expect(
+    validFields("CUSTOM", "CREATE", { title: "Record", type: "local" }),
+  ).toBe(true);
+  for (const action of ["ADDENDUM", "AMEND", "REPORT", "CANCEL"]) {
+    expect(validFields("SOAP", action, {})).toBe(false);
+    expect(validFields("SOAP", action, { note: "Reason" })).toBe(true);
+  }
+});
+
+test("integrated EMR is explicit and fails closed without an EMR JWT", async ({
+  page,
+}) => {
+  await fakeServer(page);
+  let requests = 0;
+  await page.route("**/api/emr/v1/**", (route) => {
+    requests++;
+    return route.fulfill({ status: 500 });
+  });
+  await page.goto("/#emr");
+  await page
+    .getByRole("button", { name: "통합 EMR 서버", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("선택한 환자 ID: a");
+  await expect(dialog).toContainText("emr.read");
+  expect(requests).toBe(0);
+  await dialog
+    .getByRole("button", { name: "서버 차트 조회 / 새로고침" })
+    .click();
+  await expect(dialog.getByRole("alert")).toContainText(
+    "요청을 완료할 수 없습니다",
+  );
+  await expect(dialog.getByRole("button", { name: "서버에 저장" })).toHaveCount(
+    0,
+  );
+  expect(requests).toBe(0);
+  await page.keyboard.press("Escape");
+  await page.locator(".patient").filter({ hasText: "Demo b" }).click();
+  await page
+    .getByRole("button", { name: "통합 EMR 서버", exact: true })
+    .click();
+  await expect(dialog).toContainText("선택한 환자 ID: b");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  expect(requests).toBe(0);
+});
+
+test("sample charts never offer the integrated server workflow", async ({
+  page,
+}) => {
+  await fakeServer(page);
+  let requests = 0;
+  await page.route("**/api/emr/v1/**", (route) => {
+    requests++;
+    return route.fulfill({ status: 500 });
+  });
+  await page.goto("/#emr");
+  await page.getByLabel("데이터 출처").selectOption("sample");
+  await expect(page.locator(".emr-banner")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "통합 EMR 서버", exact: true }),
+  ).toHaveCount(0);
+  expect(requests).toBe(0);
+});
 
 const patient = (id: string) => ({
   resourceType: "Patient",
@@ -279,7 +469,7 @@ test("trends use compatible quantities and actual dates from the selected chart"
         reading("c", "2026-09-18", "kg", "different"),
         reading("d", "2026-09-17", "kg", "mass", "preliminary"),
         reading("e", "2026-09-16", "kg", "mass", "final", "<"),
-        reading("f", "2026-09-15"),
+        reading("f", "2026-09-12"),
         reading("g", "2026-09-10"),
         reading("h", ""),
       ]),
@@ -289,7 +479,7 @@ test("trends use compatible quantities and actual dates from the selected chart"
   await expect(page.locator(".emr-metrics")).toContainText("3회");
   await expect(page.locator(".emr-trend path[stroke]")).toHaveAttribute(
     "d",
-    "M4,23 L120,23 L236,23",
+    "M12,60L103.2,60L468,60",
   );
 });
 
@@ -348,4 +538,34 @@ test("draft lab results require text before acknowledgment and orders stay local
     0,
   );
   expect(calls).toHaveLength(8);
+});
+
+test("standalone chart never opens the FHIR directory", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/fhir/**", (route) => {
+    calls++;
+    return route.abort();
+  });
+  await page.goto("/#clinical");
+  await page.getByLabel("서버 환자 ID").fill("custom-123");
+  await page.getByRole("button", { name: "통합 EMR 서버" }).click();
+  await expect(page.getByRole("dialog")).toContainText("custom-123");
+  expect(page.url()).not.toContain("custom-123");
+  expect(calls).toBe(0);
+});
+
+test("custom records preserve local fields without overriding reserved properties", () => {
+  expect(customFields('{"room":"203","score":"0"}')).toEqual({
+    room: "203",
+    score: "0",
+  });
+  for (const json of [
+    '{"title":"other"}',
+    '{"nested":{}}',
+    '{"x":1}',
+    "[]",
+    "null",
+    "invalid",
+  ])
+    expect(customFields(json)).toBeNull();
 });

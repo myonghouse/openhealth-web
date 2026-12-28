@@ -60,7 +60,7 @@ export async function authorize(remember: boolean) {
     verifier: oauth.generateRandomCodeVerifier(),
     nonce: oauth.generateRandomNonce(),
     created: Date.now(),
-    route: ["#imaging", "#anatomy", "#emr"].includes(location.hash)
+    route: ["#imaging", "#anatomy", "#emr", "#clinical", "#my-records"].includes(location.hash)
       ? location.hash
       : "",
     issuer: issuer.href,
@@ -166,7 +166,13 @@ export async function exchange(params: URLSearchParams) {
     oidc ? { expectedNonce: tx.nonce, requireIdToken: true } : {},
   );
   const grant = await verified(server, response, tokens);
-  if (tx.route === "#emr" || tx.route === "#imaging" || tx.route === "#anatomy")
+  if (
+    tx.route === "#my-records" ||
+    tx.route === "#clinical" ||
+    tx.route === "#emr" ||
+    tx.route === "#imaging" ||
+    tx.route === "#anatomy"
+  )
     history.replaceState(null, "", redirect + tx.route);
   return { grant, remember: tx.remember === true };
 }

@@ -21,6 +21,9 @@
     "models:prepare": "bash scripts/models.sh"
   },
   "dependencies": {
+    "@bufbuild/protobuf": "^2.16.0",
+    "@connectrpc/connect": "^2.4.2",
+    "@connectrpc/connect-web": "^2.4.2",
     "@fontsource-variable/pretendard": "^6.0.0",
     "@openhealth/imaging": "file:imaging/sdk",
     "@tanstack/react-query": "^5.108.10",
@@ -28,6 +31,7 @@
     "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "d3-shape": "^3.2.1",
     "lucide-react": "^1.96.0",
     "oauth4webapi": "^3.8.9",
     "onnxruntime-web": "1.31.1",
@@ -37,8 +41,10 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@bufbuild/protoc-gen-es": "^2.16.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

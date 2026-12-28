@@ -1,6 +1,17 @@
+import { allowed, enabled } from "@/auth/session";
 import { VisitDesk, type VisitBook } from "./VisitDesk";
+import { IntegratedEmr } from "./IntegratedEmr";
+import { ClinicDesk } from "./ClinicDesk";
 import { Input } from "@/components/ui/input";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useDeferredValue,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
@@ -43,7 +54,7 @@ import { PatientList } from "@/patients/PatientList";
 import { Avatar, gender, Profile } from "@/Profile";
 import type { Detail, Source } from "@/types";
 import { useClinical, type Kind, type ClinicalItem } from "./clinical";
-import { ReadingHistory, TrendCards } from "./TrendCards";
+import { ReadingHistory, TrendCards } from "./trends/TrendCards";
 import "./emr.css";
 
 const demo = import.meta.env.VITE_PUBLIC_DEMO === "true";
@@ -145,6 +156,15 @@ function Workspace({
           <ClipboardPlus />
           <span>{t("환자 차트", "Patient chart")}</span>
         </Button>
+        {!demo && source === "api" && (
+          <Link
+            to="/clinical"
+            title={t("독립 진료실", "Standalone clinical records")}
+          >
+            <ClipboardList />
+            <span>{t("독립 진료실", "Clinical records")}</span>
+          </Link>
+        )}
         <Link to="/" title={t("환자 검색", "Find patients")}>
           <UsersRound />
           <span>{t("환자 검색", "Find patients")}</span>
@@ -371,8 +391,11 @@ function Chart({
   const data = useClinical(row.id, source);
   const [selection, setSelection] =
     useState<Pick<ClinicalItem, "kind" | "id">>();
-  const open = (item?: ClinicalItem) =>
-    setSelection(item && { kind: item.kind, id: item.id });
+  const open = useCallback(
+    (item?: ClinicalItem) =>
+      setSelection(item && { kind: item.kind, id: item.id }),
+    [],
+  );
   const [phrase, filter] = useState("");
   useEffect(() => {
     filter("");
@@ -432,19 +455,23 @@ function Chart({
       (d) => void d.query.fetchNextPage({ cancelRefetch: false }),
     );
   };
-  const needle = phrase.trim().toLowerCase();
-  const selected = live.filter(
-    (r) =>
-      (tab === "timeline" || tab === r.kind) &&
-      (!needle ||
-        [
-          r.title,
-          r.value,
-          r.date,
-          r.status,
-          statusLabel(r.status),
-          labels[r.kind],
-        ].some((v) => v.toLowerCase().includes(needle))),
+  const needle = useDeferredValue(phrase.trim().toLowerCase());
+  const selected = useMemo(
+    () =>
+      live.filter(
+        (r) =>
+          (tab === "timeline" || tab === r.kind) &&
+          (!needle ||
+            [
+              r.title,
+              r.value,
+              r.date,
+              r.status,
+              statusLabel(r.status),
+              labels[r.kind],
+            ].some((v) => v.toLowerCase().includes(needle))),
+      ),
+    [live, tab, needle, locale],
   );
   const alerts = data.filter((d) => d.query.isError || d.partial);
   const choose = select;
@@ -575,6 +602,17 @@ function Chart({
           </Button>
         </div>
         <div className="emr-right">
+          {!demo && enabled && allowed("patient") && (
+            <a href="#my-records" target="_blank" rel="noopener noreferrer">
+              {t("내 기록", "My records")}
+            </a>
+          )}
+          {source === "api" && !demo && (
+            <>
+              <IntegratedEmr key={row.id} patientId={row.id} />
+              <ClinicDesk key={`desk-${row.id}`} patientId={row.id} />
+            </>
+          )}
           {drafts}
           <span>
             {source === "sample"
@@ -735,7 +773,11 @@ function Chart({
               <>
                 <section className="emr-card">
                   {selected.length ? (
-                    selected.map(display)
+                    <RecordWindow
+                      key={JSON.stringify([row.id, tab, needle])}
+                      rows={selected}
+                      display={display}
+                    />
                   ) : (
                     <div className="emr-muted">
                       {t("표시할 기록 없음", "No entries to display")}
@@ -877,5 +919,49 @@ function PageControls({
         </Button>
       )}
     </div>
+  );
+}
+
+// Bound the mounted timeline independently of FHIR continuation requests.
+// Filtering always sees every verified entry already loaded for the chart.
+function RecordWindow({
+  rows,
+  display,
+}: {
+  rows: ClinicalItem[];
+  display: (item: ClinicalItem) => ReactNode;
+}) {
+  const [offset, setOffset] = useState(0);
+  const t = useT();
+  const size = 100;
+  const start = Math.min(offset, Math.floor((rows.length - 1) / size) * size);
+  return (
+    <>
+      {rows.length > size && (
+        <nav
+          aria-label={t("불러온 기록", "Loaded records")}
+          className="flex items-center gap-2"
+        >
+          <Button
+            variant="outline"
+            disabled={!start}
+            onClick={() => setOffset(start - size)}
+          >
+            {t("이전 기록", "Previous records")}
+          </Button>
+          <span>
+            {start + 1}–{Math.min(start + size, rows.length)} / {rows.length}
+          </span>
+          <Button
+            variant="outline"
+            disabled={start + size >= rows.length}
+            onClick={() => setOffset(start + size)}
+          >
+            {t("다음 기록", "Next records")}
+          </Button>
+        </nav>
+      )}
+      {rows.slice(start, start + size).map(display)}
+    </>
   );
 }

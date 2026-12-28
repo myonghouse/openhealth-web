@@ -31,7 +31,8 @@ type Session = {
   revision: number;
   views: Map<number, SeriesState>;
 };
-export function useStudy() {
+export type RemoteSeries = { files: File[]; ids: string[][] };
+export function useStudy(remoteSeries?: RemoteSeries) {
   const ledger = useFindings();
   const [originals, setOriginals] = useState<File[]>([]);
   const [annotations, setAnnotations] = useState<Record<number, Mark[]>>({});
@@ -102,14 +103,15 @@ export function useStudy() {
     [fail],
   );
   useEffect(() => {
-    void load();
+    if (remoteSeries) void load(remoteSeries.files, remoteSeries.ids);
+    else void load();
     return () => {
       pending.current?.close();
       pending.current = null;
       active.current?.close();
       active.current = null;
     };
-  }, [load]);
+  }, [load, remoteSeries]);
   return {
     ledger,
     originals,

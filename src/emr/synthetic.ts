@@ -1,3 +1,4 @@
+import { patientField } from "../lib/fhirR4";
 import type { Kind } from "./clinical";
 export function synthetic(kind: Kind, id: string) {
   const index = Number(id.split("-")[1]) || 0;
@@ -95,7 +96,7 @@ export function synthetic(kind: Kind, id: string) {
       resource: {
         resourceType: kind,
         id: "sample-" + id + "-" + i,
-        [kind === "AllergyIntolerance" ? "patient" : "subject"]: {
+        [patientField[kind]]: {
           reference: "Patient/" + id,
         },
         ...value,

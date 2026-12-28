@@ -1,24 +1,22 @@
+import { useChartClient } from "./queryState";
 import {
-  QueryClient,
+  type QueryClient,
   useInfiniteQuery,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { accessToken, unauthorized } from "@/auth/session";
 import { cursorKey, fhirBytes, nextFhirPath } from "@/lib/fhir";
 import type { Source } from "../types";
 import { synthetic } from "./synthetic";
 
-export const resources = [
-  "Encounter",
-  "Observation",
-  "Condition",
-  "AllergyIntolerance",
-  "MedicationRequest",
-  "DiagnosticReport",
-  "ImagingStudy",
-  "ServiceRequest",
-] as const;
+import {
+  resources,
+  idPattern,
+  patientField,
+  patientSearch,
+} from "../lib/fhirR4";
+export { resources };
 export type Kind = (typeof resources)[number];
 type Json = Record<string, unknown>;
 export type ClinicalItem = {
@@ -56,7 +54,6 @@ function conceptCode(x: unknown) {
   }
   return "";
 }
-const idPattern = /^[A-Za-z0-9.-]{1,64}$/;
 export const pageSize = 100;
 export const maxPages = 10;
 export const maxItems = pageSize * maxPages;
@@ -96,12 +93,13 @@ function measurement(raw: Json) {
   return [reading(raw), ...components].filter(Boolean).join(" · ");
 }
 function decode(raw: Json, kind: Kind, id: string): ClinicalItem {
-  const ref = text(
-    object(kind === "AllergyIntolerance" ? raw.patient : raw.subject).reference,
-  );
+  const ref = text(object(raw[patientField[kind]]).reference);
   if (
     raw.resourceType !== kind ||
-    !idPattern.test(text(raw.id)) ||
+    typeof raw.id !== "string" ||
+    !idPattern.test(raw.id) ||
+    raw.id === "." ||
+    raw.id === ".." ||
     !accepts(ref, id)
   )
     throw Error("mismatch");
@@ -235,8 +233,7 @@ async function read(
 }
 // Each patient/source boundary remounts this hook, destroying its in-memory client.
 export function useClinical(patient: string, source: Source) {
-  const [client] = useState(() => new QueryClient());
-  useEffect(() => () => client.clear(), [client]);
+  const client = useChartClient();
   const encounter = useResource("Encounter", patient, source, client);
   const observation = useResource("Observation", patient, source, client);
   const condition = useResource("Condition", patient, source, client);
@@ -256,8 +253,11 @@ export function useClinical(patient: string, source: Source) {
     service,
   ];
 }
-type Cursor = { path: string; seen: string[] };
-type Page = ReturnType<typeof parsePage> & { next?: string };
+type Cursor = { path: string; seen: string[]; previous: string[] };
+type Page = ReturnType<typeof parsePage> & {
+  next?: string;
+  continuation?: Cursor;
+};
 function useResource(
   kind: Kind,
   patient: string,
@@ -266,8 +266,14 @@ function useResource(
 ) {
   const initialPageParam: Cursor = {
     path:
-      kind + "?" + new URLSearchParams({ patient, _count: String(pageSize) }),
+      kind +
+      "?" +
+      new URLSearchParams({
+        [patientSearch]: patient,
+        _count: String(pageSize),
+      }),
     seen: [],
+    previous: [],
   };
   const query = useInfiniteQuery<
     Page,
@@ -279,27 +285,37 @@ function useResource(
     {
       queryKey: ["emr", source, patient, kind],
       initialPageParam,
-      queryFn: ({ signal, pageParam }) =>
-        read(kind, patient, source, signal, pageParam.path, pageParam.seen),
-      getNextPageParam: (lastPage, pages, _lastPageParam, allPageParams) => {
-        if (!lastPage.next) return undefined;
-        const seen = pages.flatMap((page) => page.items.map((item) => item.id));
+      // TanStack calls getNextPageParam during observer updates. Construct the
+      // continuation once per response instead of scanning all pages on render.
+      queryFn: async ({ signal, pageParam }): Promise<Page> => {
+        const page = await read(
+          kind,
+          patient,
+          source,
+          signal,
+          pageParam.path,
+          pageParam.seen,
+        );
+        if (!page.next) return page;
+        const previous = [...pageParam.previous, cursorKey(pageParam.path)];
+        if (previous.includes(cursorKey(page.next)))
+          return { ...page, partial: true };
         if (
-          seen.length >= maxItems ||
-          pages.length >= maxPages ||
-          allPageParams.some(
-            (param) => cursorKey(param.path) === cursorKey(lastPage.next!),
-          )
+          previous.length >= maxPages ||
+          pageParam.seen.length + page.items.length >= maxItems
         )
-          return undefined;
-        return { path: lastPage.next, seen };
+          return page;
+        return {
+          ...page,
+          continuation: {
+            path: page.next,
+            previous,
+            seen: [...pageParam.seen, ...page.items.map((item) => item.id)],
+          },
+        };
       },
+      getNextPageParam: (page) => page.continuation,
       staleTime: 60000,
-      gcTime: 0,
-      retry: false,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      networkMode: "always",
     },
     client,
   );
@@ -311,11 +327,6 @@ function useResource(
     () => (hide ? [] : (query.data?.pages.flatMap((page) => page.items) ?? [])),
     [hide, query.data],
   );
-  const repeatedCursor =
-    !!pages.at(-1)?.next &&
-    !!query.data?.pageParams.some(
-      (param) => cursorKey(param.path) === cursorKey(pages.at(-1)!.next!),
-    );
   const atLimit =
     !!pages.at(-1)?.next &&
     (items.length >= maxItems || pages.length >= maxPages);
@@ -335,7 +346,6 @@ function useResource(
       pages.some((page) => page.partial) ||
       !!query.hasNextPage ||
       atLimit ||
-      repeatedCursor ||
       (pages.at(-1)?.total !== undefined &&
         pages.at(-1)!.total! > (deniedPage ? 0 : items.length)),
     atLimit,

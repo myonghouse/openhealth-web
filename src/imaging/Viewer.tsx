@@ -16,11 +16,14 @@ import { Button } from "@/components/ui/button";
 import Archive from "./Archive";
 import Workbench from "./workstation/Workbench";
 import { VideoStudy } from "./workstation/VideoStudy";
-import { useStudy } from "./workstation/useStudy";
+import { useStudy, type RemoteSeries } from "./workstation/useStudy";
 import "./viewer.css";
 import "./workstation/workstation.css";
 
-export default function Viewer() {
+export default function Viewer({
+  source,
+  close,
+}: { source?: RemoteSeries; close?: () => void } = {}) {
   const {
     ledger,
     originals,
@@ -35,7 +38,7 @@ export default function Viewer() {
     setError,
     fail,
     load,
-  } = useStudy();
+  } = useStudy(source);
   const file = useRef<HTMLInputElement>(null),
     folder = useRef<HTMLInputElement>(null);
   const choose = (e: ChangeEvent<HTMLInputElement>) => {
@@ -48,83 +51,112 @@ export default function Viewer() {
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
-        void load(Array.from(e.dataTransfer.files));
+        if (!source) void load(Array.from(e.dataTransfer.files));
       }}
     >
       <header>
-        <Link
-          to="/"
-          title={tr("환자 목록")}
-          aria-label={"OpenHealth · " + tr("환자 목록")}
-        >
-          <ArrowLeft />
-          <Activity />
-          OpenHealth
-        </Link>
-        <span data-review={tr("병변 검토")}>{tr("의료 영상")}</span>
-        <Account />
-        <div className="iv-header-actions">
-          <Archive open={load} files={originals} />
-          <Link to="/anatomy" className="text-foreground p-1">
-            {tr("3D 해부학")}
-          </Link>
-          <Button variant="ghost" data-native-control onClick={() => load()}>
-            <ScanLine />
-            {tr("합성 CT")}
-          </Button>
-          <Button variant="ghost" data-native-control
-            title={tr("합성 X-ray, PET/CT, MRA 열기")}
-            onClick={() => load(undefined, undefined, "modalities")}
-          >
-            {tr("다중 검사 예제")}
-          </Button>
-          <Button variant="ghost" data-native-control
-            className="ws-folder"
-            onClick={() => folder.current?.click()}
-            title={tr("폴더 열기")}
-          >
-            <FolderOpen />
-            <span>{tr("폴더")}</span>
-          </Button>
-          <Button onClick={() => file.current?.click()}>
-            <Files />
-            {tr("DICOM · ZIP 열기")}
-          </Button>
-          <Button variant="ghost" data-native-control
-            title={tr("전체 화면")}
-            onClick={() =>
-              document.fullscreenElement
-                ? document.exitFullscreen()
-                : document.documentElement.requestFullscreen?.()
-            }
-          >
-            <Maximize />
-          </Button>
-        </div>
-        <input
-          hidden
-          ref={file}
-          aria-label={tr("DICOM 파일")}
-          type="file"
-          multiple
-          onChange={choose}
-        />
-        <input
-          hidden
-          ref={(el) => {
-            folder.current = el;
-            el?.setAttribute("webkitdirectory", "");
-          }}
-          aria-label={tr("DICOM 폴더")}
-          type="file"
-          multiple
-          onChange={choose}
-        />
+        {source ? (
+          <>
+            <Button variant="outline" onClick={close}>
+              <ArrowLeft />
+              {tr("닫기")}
+            </Button>
+            <span>
+              {source.ids[0]?.[0]} · {source.ids[0]?.[1]}
+            </span>
+          </>
+        ) : (
+          <>
+            <Link
+              to="/"
+              title={tr("환자 목록")}
+              aria-label={"OpenHealth · " + tr("환자 목록")}
+            >
+              <ArrowLeft />
+              <Activity />
+              OpenHealth
+            </Link>
+            <span data-review={tr("병변 검토")}>{tr("의료 영상")}</span>
+            <Account />
+            <div className="iv-header-actions">
+              <Archive open={load} files={originals} />
+              <Link to="/anatomy" className="text-foreground p-1">
+                {tr("3D 해부학")}
+              </Link>
+              <Button
+                variant="ghost"
+                data-native-control
+                onClick={() => load()}
+              >
+                <ScanLine />
+                {tr("합성 CT")}
+              </Button>
+              <Button
+                variant="ghost"
+                data-native-control
+                title={tr("합성 X-ray, PET/CT, MRA 열기")}
+                onClick={() => load(undefined, undefined, "modalities")}
+              >
+                {tr("다중 검사 예제")}
+              </Button>
+              <Button
+                variant="ghost"
+                data-native-control
+                className="ws-folder"
+                onClick={() => folder.current?.click()}
+                title={tr("폴더 열기")}
+              >
+                <FolderOpen />
+                <span>{tr("폴더")}</span>
+              </Button>
+              <Button onClick={() => file.current?.click()}>
+                <Files />
+                {tr("DICOM · ZIP 열기")}
+              </Button>
+              <Button
+                variant="ghost"
+                data-native-control
+                title={tr("전체 화면")}
+                onClick={() =>
+                  document.fullscreenElement
+                    ? document.exitFullscreen()
+                    : document.documentElement.requestFullscreen?.()
+                }
+              >
+                <Maximize />
+              </Button>
+            </div>
+            <input
+              hidden
+              ref={file}
+              aria-label={tr("DICOM 파일")}
+              type="file"
+              multiple
+              onChange={choose}
+            />
+            <input
+              hidden
+              ref={(el) => {
+                folder.current = el;
+                el?.setAttribute("webkitdirectory", "");
+              }}
+              aria-label={tr("DICOM 폴더")}
+              type="file"
+              multiple
+              onChange={choose}
+            />
+          </>
+        )}
       </header>
       {error && (
         <div className="iv-error" role="alert">
           {tr(error)}
-          <Button variant="ghost" data-native-control title={tr("닫기")} onClick={() => setError("")}>
+          <Button
+            variant="ghost"
+            data-native-control
+            title={tr("닫기")}
+            onClick={() => setError("")}
+          >
             <X />
           </Button>
         </div>

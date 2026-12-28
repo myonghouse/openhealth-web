@@ -10,6 +10,11 @@ import {
 } from "./vault";
 
 const required = {
+  patient: "emr.self.read",
+  desk: "emr.desk.read",
+  queue: "emr.queue.read",
+  followups: "emr.followups.read",
+  emr: "emr.read",
   fhir: config.fhirRead,
   pacs: config.dicomRead,
   store: config.dicomWrite,

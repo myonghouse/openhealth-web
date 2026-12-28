@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-type Continuation = "page" | "duplicate" | "denied";
+type Continuation = "large" | "page" | "duplicate" | "denied";
 const bundle = (resources: object[], total?: number, next?: string) => ({
   resourceType: "Bundle",
   type: "searchset",
@@ -41,6 +41,16 @@ async function setup(page: Page, continuation: Continuation = "page") {
         json: patient("a"),
       });
     if (path === "Observation") {
+      if (continuation === "large")
+        return route.fulfill({
+          contentType: "application/fhir+json",
+          json: bundle(
+            Array.from({ length: 1000 }, (_, i) =>
+              observation("obs-" + i, "Reading-" + i),
+            ),
+            1000,
+          ),
+        });
       if (url.searchParams.has("_getpages")) {
         if (continuation === "denied") return route.fulfill({ status: 403 });
         if (continuation === "duplicate")
@@ -171,4 +181,24 @@ test("scrolling a long resource list loads exactly one continuation", async ({
   await expect(events).toHaveCount(26);
   expect(calls).toBe(2);
   await expect(page.locator(".emr-alert")).toHaveCount(0);
+});
+
+test("large chart keeps only one window mounted but searches the entire loaded history", async ({
+  page,
+}) => {
+  const requests = await setup(page, "large");
+  await page
+    .locator(".emr-nav")
+    .getByRole("button", { name: "진료 이력" })
+    .click();
+  const rows = page.locator(".emr-event");
+  await expect(rows).toHaveCount(100);
+  await page.getByRole("button", { name: "다음 기록" }).click();
+  await expect(rows.first()).toContainText("Reading-100");
+  await page.getByRole("searchbox", { name: "기록 검색" }).fill("Reading-999");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("Reading-999");
+  expect(
+    requests.filter((path) => path.startsWith("Observation?")),
+  ).toHaveLength(1);
 });

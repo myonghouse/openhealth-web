@@ -1,3 +1,25 @@
+import { r4Versions } from "./fhirR4";
+
+export function supportsR4Media(contentType: string | null) {
+  const [mime, ...params] = (contentType ?? "").split(";");
+  if (
+    !["application/fhir+json", "application/json"].includes(
+      mime.trim().toLowerCase(),
+    )
+  )
+    return false;
+  const versions = params.filter((p) => /^\s*fhirVersion\s*(?:=|$)/i.test(p));
+  if (!versions.length) return true;
+  const match = /^\s*fhirVersion\s*=\s*(?:"([0-9.]+)"|([0-9.]+))\s*$/i.exec(
+    versions[0],
+  );
+  return (
+    versions.length === 1 &&
+    !!match &&
+    r4Versions.includes(match[1] ?? match[2])
+  );
+}
+
 export async function fhirBytes(
   path: string,
   signal: AbortSignal,
@@ -20,15 +42,7 @@ export async function fhirBytes(
   if (response.status === 403) throw new Error("denied");
   if (response.status === 404) throw new Error("not_found");
   if (!response.ok) throw new Error("http_" + response.status);
-  const mime = response.headers
-    .get("content-type")
-    ?.split(";")[0]
-    .trim()
-    .toLowerCase();
-  if (
-    !response.body ||
-    !["application/fhir+json", "application/json"].includes(mime ?? "")
-  )
+  if (!response.body || !supportsR4Media(response.headers.get("content-type")))
     throw new Error("invalid_response");
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];

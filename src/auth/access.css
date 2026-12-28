@@ -3,17 +3,16 @@
   place-items: center;
   padding: 20px;
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse at 20% 0%, #def5f2, transparent 65%), #f2f6fa;
+  background: var(--card);
 }
 .oh-access section {
-  background: white;
-  border: 1px solid #dae4ec;
-  box-shadow: 0 14px 40px #1836480d;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: none;
   max-width: 420px;
   width: 100%;
   padding: clamp(22px, 5vw, 36px);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
 }
 .oh-access header {
   display: flex;
@@ -22,30 +21,29 @@
 }
 .oh-access h1 {
   font-size: 24px;
-  font-weight: 730;
+  font-weight: 700;
   line-height: 1.25;
   margin: 36px 0 10px;
-  color: #11293a;
+  color: var(--foreground);
 }
 .oh-access p {
   font-size: 15px;
-  color: #516579;
+  color: var(--foreground);
   line-height: 1.65;
 }
 .oh-access p[role="alert"] {
-  color: #a33b30;
+  color: var(--destructive);
   margin-top: 10px;
 }
 .oh-access button {
   width: 100%;
   margin-top: 28px;
   height: 45px;
-  background: #007c70;
-  color: white;
+
+
   font-size: 15px;
 }
 .oh-access button:hover {
-  background: #00665b;
 }
 .oh-account,
 .oh-language,
@@ -57,7 +55,7 @@
 }
 .oh-account,
 .oh-language {
-  color: #465c6f;
+  color: var(--muted-foreground);
 }
 .oh-language,
 .oh-logout {
@@ -66,15 +64,15 @@
   padding: 4px 6px;
   cursor: pointer;
   font-size: 12px;
-  font-weight: 650;
-  border-radius: 7px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
 }
 .oh-language:hover,
 .oh-logout:hover {
-  background: #809ba51c;
+  background: var(--muted);
 }
 .oh-language:focus-within {
-  outline: 2px solid #14b8a6;
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 .oh-language select,
@@ -89,7 +87,7 @@
 }
 .iv header .oh-language,
 .iv header .oh-logout {
-  color: #d4e2ed;
+  color: var(--muted-foreground);
 }
 .iv header .oh-account {
   margin-left: auto;
@@ -149,21 +147,21 @@
   align-items: flex-start;
   gap: 10px;
   margin-top: 22px;
-  color: #183648;
+  color: var(--foreground);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 .oh-remember input {
   margin-top: 3px;
-  accent-color: #007c70;
+  accent-color: var(--primary);
   width: 16px;
   height: 16px;
 }
 .oh-remember small {
   display: block;
   font-size: 13px;
-  color: #516579;
+  color: var(--muted-foreground);
   margin-top: 3px;
   font-weight: 400;
 }
@@ -173,9 +171,9 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
-  background: #14394a;
-  color: white;
-  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: var(--radius-md);
   display: flex;
   padding: 12px 18px;
   align-items: center;
@@ -183,7 +181,7 @@
   width: max-content;
   max-width: 94vw;
   font-size: 14px;
-  box-shadow: 0 4px 16px #0002;
+  box-shadow: none;
 }
 .oh-auth-notice button {
   text-decoration: underline;

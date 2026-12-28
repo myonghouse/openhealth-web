@@ -53,7 +53,7 @@ export function Account() {
     <div className="oh-account">
       <Language />
       {enabled && (
-        <button
+        <Button variant="ghost" data-native-control
           className="oh-logout"
           aria-label={tr("로그아웃")}
           title={tr("로그아웃")}
@@ -69,7 +69,7 @@ export function Account() {
           }}
         >
           <LogOut size={17} />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -93,9 +93,9 @@ export function Access({ children }: { children: ReactNode }) {
             {language === "ko"
               ? "이 기기에 로그인을 저장하지 못했습니다. 현재 탭에서만 로그인됩니다."
               : "Sign-in could not be saved. This session is limited to this tab."}
-            <button onClick={() => dismissWarning()}>
+            <Button variant="ghost" data-native-control onClick={() => dismissWarning()}>
               {language === "ko" ? "닫기" : "Dismiss"}
-            </button>
+            </Button>
           </div>
         )}
         {children}

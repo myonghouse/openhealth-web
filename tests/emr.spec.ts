@@ -201,6 +201,7 @@ test("EMR layout adapts to compact and dark windows without losing navigation", 
   await page.getByLabel("언어").selectOption("en");
   await page.setViewportSize({ width: 1440, height: 940 });
   await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   await expect(page.locator(".emr-metrics")).toContainText("10 readings");
   await page.evaluate(() => document.fonts.ready);
   if (process.env.OH_CAPTURE_EMR)
@@ -290,4 +291,61 @@ test("trends use compatible quantities and actual dates from the selected chart"
     "d",
     "M4,23 L120,23 L236,23",
   );
+});
+
+test("visit drafts stay with the selected patient and expire on reload", async ({
+  page,
+}) => {
+  await fakeServer(page);
+  await page.goto("/#emr");
+  const drafts = page.getByRole("button", { name: "진료 초안" });
+  await drafts.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("일시").fill("2026-12-15T12:30");
+  await dialog.getByLabel("내용").fill("Synthetic visit");
+  await dialog.getByText("초안 추가").click();
+  await dialog.getByRole("button", { name: "접수", exact: true }).click();
+  await expect(dialog.getByText("진료 시작")).toBeVisible();
+  await page.keyboard.press("Escape");
+  for (const id of ["b", "a"]) {
+    await page
+      .locator(".patient")
+      .filter({ hasText: "Demo " + id })
+      .click();
+    await expect(page.locator(".emr-banner")).toContainText("Demo " + id);
+    await drafts.click();
+    await expect(dialog.getByText(/Synthetic visit/)).toHaveCount(
+      id === "a" ? 1 : 0,
+    );
+    await page.keyboard.press("Escape");
+  }
+  await page.reload();
+  await drafts.click();
+  await expect(dialog.getByText(/Synthetic visit/)).toHaveCount(0);
+});
+
+test("draft lab results require text before acknowledgment and orders stay local", async ({
+  page,
+}) => {
+  const calls = await fakeServer(page);
+  await page.goto("/#emr");
+  await expect.poll(() => calls.length).toBe(8);
+  await page.getByRole("button", { name: "진료 초안" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox").selectOption("lab");
+  await dialog.getByLabel("일시").fill("2026-12-15T12:30");
+  await dialog.getByLabel("내용").fill("Synthetic lab");
+  await dialog.getByText("초안 추가").click();
+  const field = dialog.getByRole("textbox", { name: "결과 기록" });
+  await field.fill("   ");
+  await dialog.getByRole("button", { name: "결과 기록" }).click();
+  await expect(field).toBeVisible();
+  await field.fill("Synthetic result");
+  await dialog.getByRole("button", { name: "결과 기록" }).click();
+  await dialog.getByRole("button", { name: "결과 확인" }).click();
+  await expect(dialog.getByText(/Synthetic result/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "결과 확인" })).toHaveCount(
+    0,
+  );
+  expect(calls).toHaveLength(8);
 });

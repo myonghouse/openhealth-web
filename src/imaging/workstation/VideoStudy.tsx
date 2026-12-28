@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { SeriesSelect } from "./SeriesSelect";
 import { seriesName } from "@/imaging/seriesName";
 import { tr } from "@/i18n";
@@ -98,11 +99,11 @@ export function VideoStudy(props: {
         />
         {problem && <p role="alert">{problem}</p>}
         <div className="iv-cine">
-          <button disabled={!ready} onClick={frame}>
+          <Button variant="ghost" data-native-control disabled={!ready} onClick={frame}>
             <Camera />
             {tr("프레임 PNG")}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             disabled={!ready}
             onClick={() => {
               const t = video.current!.currentTime;
@@ -111,7 +112,7 @@ export function VideoStudy(props: {
           >
             <Bookmark />
             {tr("위치 저장")}
-          </button>
+          </Button>
           <select
             aria-label={tr("동영상 재생 속도")}
             defaultValue={previous?.rate ?? 1}
@@ -143,7 +144,7 @@ export function VideoStudy(props: {
             <em>{marks.length}</em>
           </h2>
           {marks.map((t) => (
-            <button
+            <Button variant="ghost" data-native-control
               disabled={!ready}
               className="iv-note"
               key={t}
@@ -153,7 +154,7 @@ export function VideoStudy(props: {
               }}
             >
               {t.toFixed(3)} s
-            </button>
+            </Button>
           ))}
         </section>
       </aside>

@@ -98,54 +98,6 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Wave() {
-  return (
-    <svg
-      className="wave"
-      viewBox="0 0 410 146"
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id="pulse">
-          <stop stopColor="#0eaa9d" stopOpacity="0" />
-          <stop offset=".57" stopColor="#13ae9c" stopOpacity=".78" />
-          <stop offset="1" stopColor="#10aa99" stopOpacity=".16" />
-        </linearGradient>
-        <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
-          <circle cx="4" cy="4" r="1.15" fill="#008f85" opacity=".14" />
-        </pattern>
-      </defs>
-      <rect x="112" width="310" height="146" fill="url(#dots)" />
-      {Array.from({ length: 19 }, (_, i) => (
-        <path
-          key={i}
-          d={`M0 ${94 + i * 3} C130 ${164 - i * 6} 160 ${4 + i * 7} 290 ${76 + i * 3} S390 ${54 + i * 4} 440 ${24 + i * 4}`}
-          stroke="url(#pulse)"
-          opacity=".24"
-          fill="none"
-        />
-      ))}
-      <path
-        d="M18 79h121l14-13 15 13h34l17-48 23 82 16-50 12 16h124"
-        fill="none"
-        stroke="url(#pulse)"
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-      />
-      <circle cx="270" cy="79" r="10" fill="#0fa899" opacity=".14" />
-      <circle
-        cx="270"
-        cy="79"
-        r="4.5"
-        fill="#12a799"
-        stroke="white"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
-
 export function Profile({ detail }: { detail: Detail }) {
   const { row, identifiers } = detail;
   const attributes = [
@@ -157,13 +109,12 @@ export function Profile({ detail }: { detail: Detail }) {
   return (
     <>
       <div className="hero">
-        <Wave />
         <Avatar row={row} />
         <div className="identity">
           <div>
             <h2>{row.name || tr("이름 미등록")}</h2>
             {row.active !== null && (
-              <Badge className={row.active ? "active" : "inactive"}>
+              <Badge variant={row.active ? "default" : "secondary"} className={row.active ? "active" : "inactive"}>
                 <i />
                 {row.active ? tr("활성") : tr("비활성")}
               </Badge>
@@ -176,7 +127,7 @@ export function Profile({ detail }: { detail: Detail }) {
         </div>
       </div>
       <Tabs defaultValue="summary" className="profile-tabs">
-        <TabsList variant="line" aria-label={tr("조회 형식")}>
+        <TabsList aria-label={tr("조회 형식")}>
           <TabsTrigger value="summary">
             <FileText />
             {tr("기본 정보")}

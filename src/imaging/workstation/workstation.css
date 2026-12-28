@@ -3,7 +3,7 @@
   flex: none;
   padding: 12px 10px;
   overflow: auto;
-  background: #0e1823;
+  background: var(--card);
   border-right: 1px solid var(--line);
   scrollbar-width: thin;
 }
@@ -18,14 +18,14 @@
 .ws-rail h2 {
   font-size: 13px;
   padding: 4px 4px 13px;
-  color: #c0d1e0;
+  color: var(--foreground);
 }
 .ws-rail em,
 .ws-rail small {
   margin-left: auto;
   font-size: 11px;
   font-style: normal;
-  color: #97b3c5;
+  color: var(--muted-foreground);
   font-weight: 500;
 }
 .iv .ws-rail button {
@@ -33,18 +33,18 @@
   width: 100%;
   padding: 5px 5px 7px;
   margin: 0 0 10px;
-  background: #121f2a;
-  border: 1px solid #2b4152;
-  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   text-align: left;
-  color: #dae7ee;
+  color: var(--foreground);
 }
 .iv .ws-rail button:hover {
-  border-color: #537185;
+  border-color: var(--border);
 }
 .iv .ws-rail button[aria-current="true"] {
-  border-color: #54daca;
-  background: #133331;
+  border-color: var(--ring);
+  background: var(--muted);
   color: var(--mint);
 }
 .ws-rail button > div {
@@ -52,8 +52,8 @@
   height: 83px;
   display: grid;
   place-items: center;
-  border-radius: 5px;
-  background: #03080e;
+  border-radius: var(--radius-md);
+  background: #000;
   overflow: hidden;
 }
 .ws-rail strong {
@@ -63,7 +63,7 @@
 .ws-rail button span {
   font-size: 11px;
   margin: 0 3px;
-  color: #aec3d1;
+  color: var(--foreground);
   display: block;
   white-space: nowrap;
   overflow: hidden;
@@ -71,7 +71,7 @@
 }
 .iv .ws-bookmarks {
   padding: 4px 12px;
-  background: #0f1924;
+  background: var(--card);
   border-top: 1px solid var(--line);
   overflow-x: auto;
   flex: none;
@@ -84,27 +84,27 @@
   min-height: 27px;
   font-size: 12px;
   padding: 4px 8px;
-  background: #192938;
-  border: 1px solid #263847;
-  color: #c8dbe6;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
 }
 .iv .ws-bookmarks button[aria-pressed="true"] {
-  background: #143d3a;
+  background: var(--muted);
   color: var(--mint);
-  border-color: #31746d;
+  border-color: var(--ring);
 }
 .ws-bookmarks > div {
   margin-left: auto;
 }
 .ws-bookmarks time {
   font-variant-numeric: tabular-nums;
-  color: #b5d3e0;
+  color: var(--foreground);
 }
 .ws-video video {
   flex: 1;
   min-height: 0;
   width: 100%;
-  background: black;
+  background: #000;
   object-fit: contain;
 }
 .ws-progress {
@@ -113,7 +113,7 @@
   gap: 8px;
   align-items: center;
   padding: 8px;
-  background: #19433e;
+  background: var(--card);
   font-size: 13px;
 }
 @media (max-width: 1120px) {
@@ -162,7 +162,7 @@
   .iv:not(.atlas):not(:has(.rv))
     header
     .iv-header-actions
-    > button[data-slot="button"] {
+    > button[data-slot="button"][data-variant="default"] {
     order: -2;
   }
   .iv:not(.atlas):not(:has(.rv)) header::after {
@@ -206,7 +206,7 @@
   min-height: 30px;
 }
 .iv .ws-quality button {
-  background: #203040;
+  background: var(--card);
 }
 .ws-angle {
   margin-top: 5px;

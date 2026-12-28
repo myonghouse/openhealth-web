@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { RangeControl } from "@/imaging/RangeControl";
 import { tr } from "@/i18n";
 import { interval } from "../workstation/useCine";
@@ -375,13 +376,13 @@ export default function Review({
   return (
     <div className="rv">
       <div className="rv-tools">
-        <button onClick={() => back(referenceIndex)} disabled={adding}>
+        <Button variant="ghost" data-native-control onClick={() => back(referenceIndex)} disabled={adding}>
           <ArrowLeft />
           {tr("뷰어")}
-        </button>
+        </Button>
         <div>
           {tools.map(([t, label, Icon]) => (
-            <button
+            <Button variant="ghost" data-native-control
               key={t}
               title={tr(label)}
               aria-label={tr(label)}
@@ -393,41 +394,41 @@ export default function Review({
             >
               <Icon />
               <span>{tr(label)}</span>
-            </button>
+            </Button>
           ))}
         </div>
         <div>
-          <button
+          <Button variant="ghost" data-native-control
             title={tr("편집 취소")}
             disabled={!ledger.undo}
             onClick={ledger.undo}
           >
             <Undo2 />
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             title={tr("다시 실행")}
             disabled={!ledger.redo}
             onClick={ledger.redo}
           >
             <Redo2 />
-          </button>
+          </Button>
         </div>
         <div>
-          <button
+          <Button variant="ghost" data-native-control
             title={tr("표시 JSON 저장")}
             disabled={!list.length}
             onClick={exportFile}
           >
             <Download />
             {tr("표시 저장")}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             title={tr("표시 JSON 불러오기")}
             onClick={() => json.current?.click()}
           >
             <Upload />
             {tr("불러오기")}
-          </button>
+          </Button>
         </div>
         <input
           hidden
@@ -460,10 +461,10 @@ export default function Review({
                 </option>
               ))}
             </select>
-            <button disabled={adding} onClick={() => input.current?.click()}>
+            <Button variant="ghost" data-native-control disabled={adding} onClick={() => input.current?.click()}>
               <FilePlus />
               {tr("검사 추가")}
-            </button>
+            </Button>
             <input
               ref={input}
               type="file"
@@ -477,7 +478,7 @@ export default function Review({
             />
             <Archive open={load} files={[]} append />
             {paired && (
-              <button
+              <Button variant="ghost" data-native-control
                 aria-pressed={!!sync}
                 onClick={() =>
                   setSync(sync ? null : [index(series), index(prior)])
@@ -485,20 +486,20 @@ export default function Review({
               >
                 <Link2 />
                 {sync ? tr("연동 해제") : tr("현재 위치 연동")}
-              </button>
+              </Button>
             )}
-            <button
+            <Button variant="ghost" data-native-control
               title={playing ? tr("일시 정지") : tr("연속 재생")}
               disabled={meta.dims[2] === 1}
               onClick={() => play(!playing)}
             >
               {playing ? <Pause /> : <Play />}
-            </button>
+            </Button>
           </div>
           {message && (
             <div role="status" className="rv-message">
               {message}
-              <button onClick={() => notify("")}>{tr("닫기")}</button>
+              <Button variant="ghost" data-native-control onClick={() => notify("")}>{tr("닫기")}</Button>
             </div>
           )}
           <div ref={panes} className={"rv-pair" + (paired ? " rv-two" : "")}>
@@ -532,13 +533,13 @@ export default function Review({
             </h2>
             <div className="rv-modes">
               {Object.entries(modes).map(([id, label]) => (
-                <button
+                <Button variant="ghost" data-native-control
                   key={id}
                   aria-pressed={heat === id}
                   onClick={() => setHeat(id as Heat)}
                 >
                   {tr(label)}
-                </button>
+                </Button>
               ))}
             </div>
             {heat !== "off" && (
@@ -585,7 +586,7 @@ export default function Review({
               </p>
             )}
             {findings(active).map((f) => (
-              <button
+              <Button variant="ghost" data-native-control
                 key={f.id}
                 className="rv-item"
                 aria-pressed={item?.id === f.id}
@@ -596,7 +597,7 @@ export default function Review({
                 <span>
                   {f.first + 1}–{f.last + 1}
                 </span>
-              </button>
+              </Button>
             ))}
             {item && !inFrame(item, current) && (
               <p>{tr("선택한 표시의 단면 범위를 벗어났습니다.")}</p>
@@ -629,7 +630,7 @@ export default function Review({
                 </em>
               </h2>
               {track.map(({ f, id }) => (
-                <button
+                <Button variant="ghost" data-native-control
                   className="rv-item"
                   key={f.id}
                   onClick={() => {
@@ -643,7 +644,7 @@ export default function Review({
                 >
                   {all[id].date || tr("날짜 미상")} · {f.label}
                   <span>{f.anchor + 1}</span>
-                </button>
+                </Button>
               ))}
               {linked && stats && (
                 <>

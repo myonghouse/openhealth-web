@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { paintPixels } from "@openhealth/imaging/dicom";
 import { seriesName } from "@/imaging/seriesName";
 import { tr, useLocale } from "@/i18n";
@@ -99,7 +100,7 @@ export const SeriesRail = memo(function SeriesRail({
         {tr("검사 목록")} <em>{catalog.series.length}</em>
       </h2>
       {catalog.series.map((s, i) => (
-        <button
+        <Button variant="ghost" data-native-control
           key={i}
           ref={series === i ? selected : undefined}
           title={seriesName(s)}
@@ -117,7 +118,7 @@ export const SeriesRail = memo(function SeriesRail({
             </small>
           </strong>
           <span>{s.date || seriesName(s)}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

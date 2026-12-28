@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { tr } from "@/i18n";
 import { useAnalysis } from "./useAnalysis";
 import { AnalysisFiles } from "./AnalysisFiles";
@@ -94,16 +95,16 @@ export default function Analysis({
         ))}
         <div className="iv-actions">
           {busy ? (
-            <button disabled={committing} onClick={cancel}>
+            <Button variant="ghost" data-native-control disabled={committing} onClick={cancel}>
               {tr("취소")}
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button variant="ghost" data-native-control
               disabled={names.some((n, i) => n !== models[i]?.name)}
               onClick={() => run("infer")}
             >
               {tr("로컬 분석 실행")}
-            </button>
+            </Button>
           )}
         </div>
         <AnalysisFiles
@@ -126,9 +127,9 @@ export default function Analysis({
                 : tr("영역 없음")}{" "}
               · {result.start + 1}–{result.end + 1}
             </p>
-            <button disabled={busy} onClick={() => run("clear_segment")}>
+            <Button variant="ghost" data-native-control disabled={busy} onClick={() => run("clear_segment")}>
               {tr("분할 결과 지우기")}
-            </button>
+            </Button>
           </>
         )}
         {result && focus && (
@@ -144,7 +145,7 @@ export default function Analysis({
               {tr("분할 표시 · 3D 및 STL 적용")}
             </label>
             <div className="iv-actions">
-              <button
+              <Button variant="ghost" data-native-control
                 disabled={busy}
                 onClick={() => {
                   patch({
@@ -157,8 +158,8 @@ export default function Analysis({
                 }}
               >
                 {tr("최대 분할 단면")}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost" data-native-control
                 disabled={busy}
                 onClick={() => {
                   patch({
@@ -172,7 +173,7 @@ export default function Analysis({
                 }}
               >
                 {tr("분할 3D 표면")}
-              </button>
+              </Button>
             </div>
             {result.kind === "nodule" && (
               <p>
@@ -182,15 +183,15 @@ export default function Analysis({
             )}
             {result.candidates.map((c, i) => (
               <div key={i} className="iv-actions">
-                <button className="iv-note" onClick={() => locate(c.position)}>
+                <Button variant="ghost" data-native-control className="iv-note" onClick={() => locate(c.position)}>
                   {tr("후보")} {i + 1} {tr("· 단면")} {c.position[2] + 1} ·{" "}
                   {c.diameter.toFixed(1)} mm
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost" data-native-control
                   onClick={() => mark(c.position, c.diameter, result.imported)}
                 >
                   {tr("검토 표시")}
-                </button>
+                </Button>
               </div>
             ))}
           </>

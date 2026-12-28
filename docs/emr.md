@@ -4,6 +4,12 @@
 
 The EMR is a read-only chart. Open `/#emr`, select a patient, then use Overview, Timeline or an individual category. On narrow screens the section menu exposes the remaining categories. Open a row for its FHIR JSON. Search runs on loaded entries. The imaging workspace opens separately and does not automatically load a study from an ImagingStudy reference.
 
+## Visit drafts
+
+Open the notebook button beside Refresh. Drafts are held only in this page's memory and isolated by patient. Changing source, leaving the workspace or reloading clears them. They are separate from chart entries and never sent to the server. Do not rely on drafts for patient care.
+
+Use Appointment to check in, start and complete a visit. Record SOAP notes, measurements, allergy and medication history, or a manual prescription review. Lab and imaging drafts support result entry and acknowledgment. Referrals, goals and follow-ups can be marked complete. [Coverage and outstanding requirements](emr-coverage.md).
+
 ## Navigating the chart
 
 On desktop, use the left sidebar for workspace links and chart shortcuts. Collapse the patient list beside the patient name for a wider chart. In a compact window, use **More** for additional categories. The chart follows the system appearance. The allergy heading opens the full allergy list.

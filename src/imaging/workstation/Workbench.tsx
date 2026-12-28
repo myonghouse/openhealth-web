@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { cameraPresets, orbit, isProjection } from "@openhealth/imaging/dicom";
 import type { CameraSettings } from "./CameraControls";
 import { tr } from "@/i18n";
@@ -284,7 +285,7 @@ export default function Workbench({
       <div style={{ display: review ? "none" : "contents" }}>
         <div className="iv-toolbar">
           <nav>
-            <button
+            <Button variant="ghost" data-native-control
               className="rv-open"
               onClick={() => {
                 play(false);
@@ -294,9 +295,9 @@ export default function Workbench({
             >
               <ScanLine />
               {tr("병변 검토")}
-            </button>
+            </Button>
             {Object.keys(layouts).map((name) => (
-              <button
+              <Button variant="ghost" data-native-control
                 key={name}
                 disabled={!meta.stack && name !== "2D"}
                 aria-pressed={layout === name && !solo}
@@ -309,12 +310,12 @@ export default function Workbench({
                     : name === "mesh"
                       ? tr("메쉬")
                       : name}
-              </button>
+              </Button>
             ))}
           </nav>
           <div className="iv-tools">
             {tools.map(([id, name, Icon]) => (
-              <button
+              <Button variant="ghost" data-native-control
                 key={id}
                 title={tr(name)}
                 aria-label={tr(name)}
@@ -335,25 +336,25 @@ export default function Workbench({
                 }}
               >
                 <Icon />
-              </button>
+              </Button>
             ))}
             <i />
-            <button
+            <Button variant="ghost" data-native-control
               disabled={showVolume && planes.length === 1}
               title={tr("반전")}
               aria-pressed={opts.invert}
               onClick={() => patch({ invert: !opts.invert })}
             >
               <Contrast />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" data-native-control
               disabled={showVolume && planes.length === 1}
               title={tr("시계 방향 회전")}
               onClick={() => setTransform([(rot + 90) % 360, mx, my])}
             >
               <RotateCw />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" data-native-control
               disabled={showVolume && planes.length === 1}
               title={tr("좌우 반전")}
               onClick={() =>
@@ -361,8 +362,8 @@ export default function Workbench({
               }
             >
               <FlipHorizontal2 />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" data-native-control
               disabled={showVolume && planes.length === 1}
               title={tr("상하 반전")}
               onClick={() =>
@@ -370,17 +371,17 @@ export default function Workbench({
               }
             >
               <FlipVertical2 />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" data-native-control
               title={tr("주석 실행 취소")}
               disabled={!marks.length}
               onClick={() => setMarks((m) => m.slice(0, -1))}
             >
               <Undo2 />
-            </button>
-            <button title={tr("보기 초기화")} onClick={resetView}>
+            </Button>
+            <Button variant="ghost" data-native-control title={tr("보기 초기화")} onClick={resetView}>
               <RefreshCw />
-            </button>
+            </Button>
           </div>
         </div>
         <div className="iv-main">

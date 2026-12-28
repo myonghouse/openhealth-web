@@ -51,14 +51,14 @@ export function PatientHeader({
           OpenHealth
         </div>
         <div className="flex items-center gap-3">
-          <Link to="/emr" className="font-semibold text-teal-800 text-sm">
+          <Link to="/emr" className="font-semibold text-foreground text-sm">
             EMR
           </Link>
           <Link
             to="/imaging"
             aria-label={tr("의료 영상")}
             title={tr("의료 영상")}
-            className="flex items-center gap-2 text-sm font-semibold text-teal-800 p-2"
+            className="flex items-center gap-2 text-sm font-semibold text-foreground p-2"
           >
             <ScanLine size={18} />
             <span className="hidden sm:inline">{tr("의료 영상")}</span>

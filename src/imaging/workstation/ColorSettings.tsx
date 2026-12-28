@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { RangeControl } from "@/imaging/RangeControl";
 import { tr } from "@/i18n";
 import { SlidersHorizontal } from "lucide-react";
@@ -38,16 +39,16 @@ export function ColorSettings({
         />
       ))}
       <div className="iv-actions">
-        <button
+        <Button variant="ghost" data-native-control
           onClick={() => patch({ color_adjust: [levels[0], levels[1], 0] })}
         >
           {tr("흑백 보기")}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" data-native-control
           onClick={() => patch({ color_adjust: undefined, invert: false })}
         >
           {tr("원본 색상")}
-        </button>
+        </Button>
       </div>
       <p>
         {tr(

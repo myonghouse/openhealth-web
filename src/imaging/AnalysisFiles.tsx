@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { requestLimit, sourceGrid } from "@openhealth/imaging/analysis";
 import { tr } from "@/i18n";
 import type { Series, Options } from "./engine";
@@ -37,10 +38,10 @@ export function AnalysisFiles({
       <p>
         {tr("요청 파일에 원본 영상 값이 포함됩니다. 민감한 파일로 취급하세요.")}
       </p>
-      <button disabled={busy || size > requestLimit} onClick={request}>
+      <Button variant="ghost" data-native-control disabled={busy || size > requestLimit} onClick={request}>
         <FileDown />
         {tr("AI 요청 내보내기")} · {(size / 262144).toFixed(1)} MiB
-      </button>
+      </Button>
       {size > requestLimit && (
         <p>{tr("단면 범위를 줄이세요. 요청 영상은 최대 64 MiB입니다.")}</p>
       )}
@@ -59,13 +60,13 @@ export function AnalysisFiles({
         />
       </label>
       {result?.archive && (
-        <button
+        <Button variant="ghost" data-native-control
           disabled={busy}
           onClick={() => saveAnalysis(result.archive!, "result")}
         >
           <FileDown />
           {tr("AI 결과 내보내기")}
-        </button>
+        </Button>
       )}
     </div>
   );

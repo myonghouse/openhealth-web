@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { RangeControl } from "@/imaging/RangeControl";
 import { tr } from "@/i18n";
 import { useState, useEffect, useRef } from "react";
@@ -182,14 +183,14 @@ export default function Controls({
                     onValueChange={(stride) => patch({ stride })}
                   />
                   <div className="iv-views">
-                    <button
+                    <Button variant="ghost" data-native-control
                       aria-pressed={opts.wire}
                       onClick={() => patch({ wire: !opts.wire })}
                     >
                       {tr("모서리")}
-                    </button>
+                    </Button>
                     {["X", "Y", "Z"].map((title, k) => (
-                      <button
+                      <Button variant="ghost" data-native-control
                         key={title}
                         aria-pressed={opts.clip?.[0] === k}
                         onClick={() =>
@@ -199,7 +200,7 @@ export default function Controls({
                         }
                       >
                         {title} {tr("절단")}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   {opts.clip && (
@@ -282,14 +283,14 @@ export default function Controls({
               </details>
             )}
             <div className="iv-actions">
-              <button disabled={!!busy} onClick={() => calculate("stats")}>
+              <Button variant="ghost" data-native-control disabled={!!busy} onClick={() => calculate("stats")}>
                 {busy === "stats" ? tr("집계 중…") : tr("영역 통계")}
-              </button>
+              </Button>
               {meta.stack && (
-                <button disabled={!!busy} onClick={() => calculate("stl")}>
+                <Button variant="ghost" data-native-control disabled={!!busy} onClick={() => calculate("stl")}>
                   <Download />
                   {busy === "stl" ? tr("생성 중…") : "STL"}
-                </button>
+                </Button>
               )}
             </div>
             {stats && (

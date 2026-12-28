@@ -1,3 +1,5 @@
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { RangeControl } from "@/imaging/RangeControl";
 import { Link } from "@tanstack/react-router";
 import { Account } from "@/auth/Access";
@@ -176,7 +178,7 @@ export default function Atlas() {
         <span>{tr("3D 해부학")}</span>
         <Account />
         <div className="iv-header-actions">
-          <button
+          <Button variant="ghost" data-native-control
             title={tr("PNG 저장")}
             disabled={!parts.length}
             onClick={() => {
@@ -186,8 +188,8 @@ export default function Atlas() {
           >
             <Camera />
             PNG
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             title={tr("초기화")}
             onClick={() => {
               set(initial);
@@ -197,25 +199,25 @@ export default function Atlas() {
           >
             <RefreshCw />
             {tr("초기화")}
-          </button>
+          </Button>
         </div>
       </header>
       <div className="iv-toolbar">
         <nav>
           {presets.map((p, i) => (
-            <button
+            <Button variant="ghost" data-native-control
               key={i}
               aria-pressed={mode === i}
               onClick={() => chooseMode(i)}
             >
               {tr(p)}
-            </button>
+            </Button>
           ))}
         </nav>
         <div className="iv-tools">
           {[tr("앞"), tr("뒤"), tr("좌"), tr("우"), tr("위"), tr("아래")].map(
             (name, i) => (
-              <button
+              <Button variant="ghost" data-native-control
                 key={i}
                 onClick={() =>
                   patch({
@@ -225,7 +227,7 @@ export default function Atlas() {
                 }
               >
                 {tr(name)}
-              </button>
+              </Button>
             ),
           )}
         </div>
@@ -311,25 +313,25 @@ export default function Atlas() {
             </p>
           </div>
           <div className="atlas-zoom">
-            <button
+            <Button variant="ghost" data-native-control
               title={tr("축소")}
               onClick={() => patch({ zoom: Math.max(0.5, view.zoom / 1.3) })}
             >
               −
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" data-native-control
               onClick={() =>
                 patch({ center: initial.center, zoom: 1, pan: [0, 0] })
               }
             >
               {Math.round(view.zoom * 100)}%
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" data-native-control
               title={tr("확대")}
               onClick={() => patch({ zoom: Math.min(35, view.zoom * 1.3) })}
             >
               +
-            </button>
+            </Button>
           </div>
         </div>
         <aside>
@@ -366,19 +368,19 @@ export default function Atlas() {
             <section>
               <h2>{selected.name}</h2>
               <div className="iv-actions">
-                <button onClick={() => set((v) => focus(v, selected))}>
+                <Button variant="ghost" data-native-control onClick={() => set((v) => focus(v, selected))}>
                   <Focus />
                   {tr("초점")}
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost" data-native-control
                   aria-pressed={view.solo}
                   onClick={() => patch({ solo: !view.solo })}
                 >
                   {tr("단독 보기")}
-                </button>
-                <button onClick={() => set((v) => hide(v, selected.node))}>
+                </Button>
+                <Button variant="ghost" data-native-control onClick={() => set((v) => hide(v, selected.node))}>
                   {tr("숨김")}
-                </button>
+                </Button>
               </div>
               {selected.layer === 1 && (
                 <RangeControl
@@ -398,7 +400,7 @@ export default function Atlas() {
               {tr("구조 검색")}
               <em>{filtered.length}</em>
             </h2>
-            <input
+            <Input data-native-control
               className="atlas-query"
               placeholder={tr("영문 이름 검색 · Biceps")}
               aria-label={tr("구조 검색")}

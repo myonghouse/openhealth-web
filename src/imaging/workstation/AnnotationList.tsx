@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { tr } from "@/i18n";
 import { Pencil, Download, Trash2 } from "lucide-react";
 import {
@@ -28,7 +29,7 @@ export function AnnotationList({
         <Pencil /> {tr("주석")} <em>{marks.length}</em>
       </h2>
       {marks.map((m, i) => (
-        <button
+        <Button variant="ghost" data-native-control
           className="iv-note"
           key={i}
           onClick={() => {
@@ -44,10 +45,10 @@ export function AnnotationList({
         >
           {m.plane} · {m.index === -1 ? tr("전체") : m.index + 1} ·{" "}
           {m.label || tr("자유선")}
-        </button>
+        </Button>
       ))}
       <div className="iv-actions">
-        <button
+        <Button variant="ghost" data-native-control
           disabled={!marks.length}
           onClick={() =>
             save(
@@ -66,15 +67,15 @@ export function AnnotationList({
           }
         >
           <Download /> JSON
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" data-native-control
           disabled={!marks.length}
           onClick={() => {
             if (confirm(tr("이 시리즈의 주석을 모두 지울까요?"))) setMarks([]);
           }}
         >
           <Trash2 /> {tr("지우기")}
-        </button>
+        </Button>
       </div>
     </section>
   );

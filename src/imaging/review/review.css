@@ -1,6 +1,6 @@
 .iv button.rv-open {
-  background: #104d4b;
-  color: #76efdc;
+  background: var(--card);
+  color: var(--foreground);
   gap: 5px;
 }
 .rv {
@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  background: #080f17;
+  background: var(--card);
 }
 .rv-tools,
 .rv-tools > div,
@@ -26,7 +26,7 @@
 .rv-status,
 .rv-message {
   padding: 8px 14px;
-  background: #111c27;
+  background: var(--card);
   border-bottom: 1px solid var(--line);
   font-size: 13px;
   flex: none;
@@ -38,7 +38,7 @@
 }
 .rv-tools > div {
   padding-left: 9px;
-  border-left: 1px solid #334556;
+  border-left: 1px solid var(--border);
   gap: 3px;
 }
 .rv-tools > div:last-child,
@@ -47,7 +47,7 @@
   margin-left: auto;
 }
 .rv-toolbar {
-  background: #0d1722;
+  background: var(--card);
 }
 .rv-toolbar > select {
   width: min(290px, 40%);
@@ -79,13 +79,13 @@
   display: flex;
   min-height: 0;
   flex-direction: column;
-  border-radius: 9px;
-  border: 1px solid #2b3a48;
-  background: #030608;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--card);
   overflow: hidden;
 }
 .rv-pane.rv-chosen {
-  border-color: #308b84;
+  border-color: var(--ring);
 }
 .rv-pane > .rv-line {
   padding: 12px 14px;
@@ -93,8 +93,8 @@
   font-size: 13px;
 }
 .rv-line strong {
-  font-weight: 650;
-  color: #79e2d3;
+  font-weight: 600;
+  color: var(--foreground);
   margin-right: 5px;
   white-space: nowrap;
 }
@@ -111,7 +111,7 @@
     monospace;
   white-space: nowrap;
   margin-left: auto;
-  color: #b6c8d9;
+  color: var(--foreground);
 }
 .rv-stage {
   container-type: size;
@@ -150,8 +150,8 @@
   bottom: 8px;
   right: 10px;
   font-size: 12px;
-  border-radius: 6px;
-  background: #10202cca;
+  border-radius: var(--radius-md);
+  background: var(--card);
 }
 .rv-scroll {
   padding: 4px 11px;
@@ -175,8 +175,8 @@
   aspect-ratio: 1.21;
   min-width: 0;
   max-height: 105px;
-  border: 1px solid #293642;
-  background: #0d161f;
+  border: 1px solid var(--border);
+  background: var(--card);
   overflow: hidden;
   width: 100%;
 }
@@ -196,16 +196,16 @@
   left: 4px;
   bottom: 3px;
   padding: 2px;
-  background: #07111dba;
-  color: white;
-  border-radius: 3px;
+  background: var(--card);
+  color: var(--foreground);
+  border-radius: var(--radius-md);
 }
 .rv-flag::before {
   content: "";
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ffcb66;
+  background: var(--card);
   position: absolute;
   right: 5px;
   top: 5px;
@@ -220,7 +220,7 @@
   white-space: nowrap;
 }
 .rv-message {
-  background: #173c3f;
+  background: var(--card);
 }
 .iv .rv aside {
   width: 306px;
@@ -239,7 +239,7 @@
 }
 .rv-modes button,
 .rv .rv-item {
-  background: #1c2a38;
+  background: var(--card);
 }
 .rv-scale {
   display: flex;
@@ -268,7 +268,7 @@
 .rv-line i {
   width: 9px;
   height: 9px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   flex: none;
 }
 .iv button.rv-item {
@@ -285,9 +285,9 @@
 .rv textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid #2b3e51;
-  background: #0c1721;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: var(--radius-md);
   padding: 7px 8px;
 }
 .rv textarea {
@@ -295,10 +295,10 @@
 }
 .rv aside .rv-line {
   margin: 8px 0;
-  color: #c4d5e7;
+  color: var(--foreground);
 }
 .rv aside .rv-line span {
-  color: #7ce8d8;
+  color: var(--foreground);
 }
 .rv-edit select,
 .rv-edit textarea {
@@ -316,12 +316,7 @@
   gap: 2px;
   overflow: auto;
   scrollbar-width: thin;
-  background: repeating-linear-gradient(
-    #1e3243 0px,
-    #1e3243 1px,
-    transparent 1px,
-    transparent 23px
-  );
+  background: var(--muted);
   margin-top: 12px;
 }
 .iv .rv-plot button {
@@ -330,8 +325,8 @@
   max-width: 38px;
   min-height: 3px;
   padding: 0;
-  border-radius: 2px;
-  background: #3e787b;
+  border-radius: var(--radius-md);
+  background: var(--muted);
 }
 .iv .rv-plot button[aria-pressed="true"],
 .iv .rv-plot button:hover {
@@ -341,8 +336,8 @@
   width: 100%;
   aspect-ratio: 1;
   display: block;
-  background: #030609;
-  border-radius: 8px;
+  background: #000;
+  border-radius: var(--radius-md);
   margin: 12px 0;
 }
 @media (max-width: 1040px) {
@@ -431,4 +426,12 @@
   .iv:has(.rv) header {
     justify-content: flex-start;
   }
+}
+
+.rv-stage {
+  background: #000;
+}
+.rv-strip span {
+  background: #000;
+  color: #fff;
 }

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { tr, useLocale } from "@/i18n";
 import { memo, type Dispatch, type SetStateAction } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -20,19 +21,19 @@ export const StructureList = memo(function StructureList({
     const off = disabled.has(p.node);
     return (
       <div className="atlas-row" key={p.node}>
-        <button
+        <Button variant="ghost" data-native-control
           aria-pressed={p.node === selected}
           onClick={() => set((v) => focus(v, p))}
         >
           {p.name}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" data-native-control
           title={off ? tr("표시") : tr("숨김")}
           aria-label={p.name + (off ? tr(" 표시") : tr(" 숨김"))}
           onClick={() => set((v) => hide(v, p.node))}
         >
           {off ? <EyeOff /> : <Eye />}
-        </button>
+        </Button>
       </div>
     );
   });

@@ -1,3 +1,6 @@
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { tr } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Box, Download, Trash2, Link2, Unlink2 } from "lucide-react";
@@ -71,7 +74,7 @@ export function SignalPlot({
         aria-label={sliceName + tr("별 평균 신호")}
       >
         {frames.map((f) => (
-          <button
+          <Button variant="ghost" data-native-control
             aria-label={
               sliceName + " " + (f.index + 1) + tr(" 평균 ") + f.mean.toFixed(1)
             }
@@ -152,10 +155,10 @@ function Model({
         />
       </label>
       <div className="iv-actions">
-        <button disabled={busy} onClick={exportMesh}>
+        <Button variant="ghost" data-native-control disabled={busy} onClick={exportMesh}>
           <Download />
           {tr("영역 STL")}
-        </button>
+        </Button>
       </div>
       <p>
         {tr(
@@ -187,7 +190,7 @@ function TextEdit({
     },
   };
   return field === "label" ? (
-    <input
+    <Input data-native-control
       aria-label={tr("표시 이름")}
       maxLength={60}
       onKeyDown={(e) => {
@@ -196,7 +199,7 @@ function TextEdit({
       {...props}
     />
   ) : (
-    <textarea
+    <Textarea
       aria-label={tr("검토 메모")}
       rows={2}
       maxLength={1000}
@@ -261,9 +264,9 @@ export default function Inspector({
         <div className="rv-line">
           <i style={{ background: tint(item) }} />
           <TextEdit {...{ item, edit }} field="label" />
-          <button title={tr("표시 삭제")} onClick={remove}>
+          <Button variant="ghost" data-native-control title={tr("표시 삭제")} onClick={remove}>
             <Trash2 />
-          </button>
+          </Button>
         </div>
         <select
           aria-label={tr("검토 상태")}
@@ -314,25 +317,25 @@ export default function Inspector({
           />
         </div>
         <div className="iv-actions">
-          <button
+          <Button variant="ghost" data-native-control
             disabled={index > item.anchor}
             onClick={() => edit({ ...item, first: index })}
           >
             {tr("시작 지정")}
-          </button>
-          <button onClick={() => seek(item.anchor)}>
+          </Button>
+          <Button variant="ghost" data-native-control onClick={() => seek(item.anchor)}>
             {tr("기준")} {item.anchor + 1}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             disabled={index < item.anchor}
             onClick={() => edit({ ...item, last: index })}
           >
             {tr("끝 지정")}
-          </button>
+          </Button>
         </div>
         {other && (
           <div className="iv-actions">
-            <button onClick={link}>
+            <Button variant="ghost" data-native-control onClick={link}>
               {linked ? (
                 <>
                   <Unlink2 />
@@ -344,7 +347,7 @@ export default function Inspector({
                   {tr("두 표시를 같은 부위로 연결")}
                 </>
               )}
-            </button>
+            </Button>
           </div>
         )}
       </section>
@@ -380,9 +383,9 @@ export default function Inspector({
                 </div>
               </>
             ) : (
-              <button onClick={() => seek(item.anchor)}>
+              <Button variant="ghost" data-native-control onClick={() => seek(item.anchor)}>
                 {tr("표시 범위로 이동")}
-              </button>
+              </Button>
             )}
             <SignalPlot {...{ profile, index, meta, seek }} />
           </>
@@ -394,20 +397,20 @@ export default function Inspector({
           {tr("신호 범위와 모형")}
         </h2>
         <div className="rv-line" key={item.low + "-" + item.high}>
-          <input
+          <Input data-native-control
             aria-label={tr("영역 최솟값")}
             ref={low}
             type="number"
             defaultValue={item.low}
           />
           <span>–</span>
-          <input
+          <Input data-native-control
             aria-label={tr("영역 최댓값")}
             ref={high}
             type="number"
             defaultValue={item.high}
           />
-          <button onClick={setRange}>{tr("적용")}</button>
+          <Button variant="ghost" data-native-control onClick={setRange}>{tr("적용")}</Button>
         </div>
         {profile && (
           <p>
@@ -419,13 +422,13 @@ export default function Inspector({
         {meta.stack && item.last > item.first ? (
           <>
             <div className="iv-actions">
-              <button
+              <Button variant="ghost" data-native-control
                 disabled={!profile?.selected}
                 aria-pressed={show}
                 onClick={() => model((v) => !v)}
               >
                 {tr("영역 3D")} {show ? tr("닫기") : tr("보기")}
-              </button>
+              </Button>
             </div>
             {show && !!profile?.selected && (
               <Model {...{ engine, series, item, fail }} />

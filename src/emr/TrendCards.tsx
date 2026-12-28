@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useId, useMemo } from "react";
 import {
   ArrowUpRight,
@@ -80,14 +81,14 @@ export function ReadingHistory({
       </summary>
       <div>
         {history.map(({ item }) => (
-          <button
+          <Button variant="ghost" data-native-control
             key={item.id}
             aria-pressed={item.id === record.id}
             onClick={() => open(item)}
           >
             <time>{item.date}</time>
             <b>{item.value}</b>
-          </button>
+          </Button>
         ))}
       </div>
     </details>
@@ -179,7 +180,7 @@ export function TrendCards({
         const trend =
           points.length > 1 && points.at(-1)?.time !== points[0].time;
         return (
-          <button key={item.id} className={tone} onClick={() => open(item)}>
+          <Button variant="ghost" data-native-control key={item.id} className={tone} onClick={() => open(item)}>
             <span>
               <Icon />
               {item.title}
@@ -205,7 +206,7 @@ export function TrendCards({
                 </span>
               )}
             </small>
-          </button>
+          </Button>
         );
       })}
     </div>

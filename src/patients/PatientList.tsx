@@ -179,7 +179,7 @@ export function PatientList({
           <div aria-hidden="true" style={{ height: first * rowHeight }} />
         )}
         {rows.map((row) => (
-          <button
+          <Button variant="ghost" data-native-control
             type="button"
             key={row.id}
             className="patient"
@@ -193,7 +193,7 @@ export function PatientList({
             </span>
             <span className="sex">{gender(row.gender)}</span>
             <ChevronRight size={17} />
-          </button>
+          </Button>
         ))}
         {end > last && (
           <div

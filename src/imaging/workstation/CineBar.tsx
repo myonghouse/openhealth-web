@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { tr } from "@/i18n";
 import { Bookmark, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { Series } from "../engine";
@@ -45,46 +46,46 @@ export function CineBar({
     <>
       {depth > 1 && (
         <div className="ws-bookmarks">
-          <button
+          <Button variant="ghost" data-native-control
             title={tr("프레임 북마크")}
             aria-pressed={bookmarks.includes(index)}
             onClick={toggle}
           >
             <Bookmark /> {index + 1} / {depth}
-          </button>
+          </Button>
           {meta.cine && time != null && (
             <time>{(time / 1000).toFixed(2)} s</time>
           )}
           {bookmarks.map((z) => (
-            <button
+            <Button variant="ghost" data-native-control
               key={z}
               aria-label={tr("북마크 ") + (z + 1)}
               onClick={() => seek(z)}
               aria-pressed={index === z}
             >
               {z + 1}
-            </button>
+            </Button>
           ))}
           {depth > 2 && (
             <div>
-              <button
+              <Button variant="ghost" data-native-control
                 disabled={index >= range[1]}
                 onClick={() => setRange([index, range[1]])}
               >
                 {tr("시작")} {range[0] + 1}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost" data-native-control
                 disabled={index <= range[0]}
                 onClick={() => setRange([range[0], index])}
               >
                 {tr("끝")} {range[1] + 1}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost" data-native-control
                 title={tr("전체 구간")}
                 onClick={() => setRange([0, last])}
               >
                 {tr("전체")}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -92,18 +93,18 @@ export function CineBar({
       <div className="iv-cine">
         {depth > 1 && (
           <>
-            <button title={tr("이전 프레임")} onClick={() => step(-1)}>
+            <Button variant="ghost" data-native-control title={tr("이전 프레임")} onClick={() => step(-1)}>
               <ChevronLeft />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" data-native-control
               title={playing ? tr("일시 정지") : tr("연속 재생")}
               onClick={() => play(!playing)}
             >
               {playing ? <Pause /> : <Play />}
-            </button>
-            <button title={tr("다음 프레임")} onClick={() => step(1)}>
+            </Button>
+            <Button variant="ghost" data-native-control title={tr("다음 프레임")} onClick={() => step(1)}>
               <ChevronRight />
-            </button>
+            </Button>
             <select
               aria-label={tr("재생 속도")}
               value={rate || (!meta.times.length && meta.fps ? meta.fps : 0)}

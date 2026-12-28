@@ -1,3 +1,5 @@
+import { VisitDesk, type VisitBook } from "./VisitDesk";
+import { Input } from "@/components/ui/input";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -133,14 +135,16 @@ function Workspace({
       </div>
       <nav aria-label={t("작업 공간", "Workspace")}>
         <h2>{t("작업 공간", "Workspace")}</h2>
-        <button
+        <Button
+          variant="ghost"
+          data-native-control
           title={t("환자 차트", "Patient chart")}
           onClick={() => select("summary")}
           aria-current="page"
         >
           <ClipboardPlus />
           <span>{t("환자 차트", "Patient chart")}</span>
-        </button>
+        </Button>
         <Link to="/" title={t("환자 검색", "Find patients")}>
           <UsersRound />
           <span>{t("환자 검색", "Find patients")}</span>
@@ -170,7 +174,9 @@ function Workspace({
         ).map((kind) => {
           const Icon = icons[kind];
           return (
-            <button
+            <Button
+              variant="ghost"
+              data-native-control
               title={labels[kind]}
               disabled={!ready}
               key={kind}
@@ -179,7 +185,7 @@ function Workspace({
             >
               <Icon />
               <span>{labels[kind]}</span>
-            </button>
+            </Button>
           );
         })}
       </nav>
@@ -211,6 +217,7 @@ function Directory({
   set: (value: Source) => void;
 }) {
   const t = useT();
+  const [visits, setVisits] = useState<VisitBook>(() => new Map());
   const [collapsed, collapse] = useState(false);
   const [location, navigate] = useState<{ patient?: string; tab: Tab }>({
     tab: "summary",
@@ -301,6 +308,15 @@ function Directory({
             <Chart
               key={detail.row.id + "-" + language}
               {...{ tab, select, collapsed, collapse }}
+              drafts={
+                <VisitDesk
+                  row={detail.row}
+                  entries={visits.get(detail.row.id) ?? []}
+                  update={(entries) =>
+                    setVisits((old) => new Map(old).set(detail.row.id, entries))
+                  }
+                />
+              }
               detail={detail}
               source={source}
             />
@@ -325,6 +341,7 @@ function Loading() {
   );
 }
 function Chart({
+  drafts,
   detail,
   source,
   tab,
@@ -332,6 +349,7 @@ function Chart({
   collapsed,
   collapse,
 }: {
+  drafts: ReactNode;
   detail: Detail;
   source: Source;
   tab: Tab;
@@ -434,7 +452,9 @@ function Chart({
   const display = (r: ClinicalItem) => {
     const Icon = icons[r.kind];
     return (
-      <button
+      <Button
+        variant="ghost"
+        data-native-control
         className="emr-event"
         key={r.kind + "/" + r.id}
         onClick={() => open(r)}
@@ -454,7 +474,7 @@ function Chart({
           <small>{r.date.slice(0, 10) || "—"}</small>
         </span>
         <ChevronRight />
-      </button>
+      </Button>
     );
   };
   const group = (
@@ -467,13 +487,17 @@ function Chart({
     return (
       <section className="emr-card" key={kind}>
         <h3>
-          <button onClick={() => choose(next)}>
+          <Button
+            variant="ghost"
+            data-native-control
+            onClick={() => choose(next)}
+          >
             {title}
             <span>
               {t("전체 보기", "View all")}
               <ChevronRight />
             </span>
-          </button>
+          </Button>
         </h3>
         {list.length ? (
           list.map(display)
@@ -492,15 +516,23 @@ function Chart({
   const byKind = (kind: Kind) =>
     current.filter((x) => x.kind === kind).slice(0, 3);
   const navigation = (id: typeof tab, label: string, icon?: ReactNode) => (
-    <button key={id} aria-pressed={tab === id} onClick={() => choose(id)}>
+    <Button
+      variant="ghost"
+      data-native-control
+      key={id}
+      aria-pressed={tab === id}
+      onClick={() => choose(id)}
+    >
       {icon}
       {label}
-    </button>
+    </Button>
   );
   return (
     <>
       <div className="emr-banner">
-        <button
+        <Button
+          variant="outline"
+          size="icon"
           type="button"
           className="emr-toggle"
           aria-label={
@@ -513,7 +545,7 @@ function Chart({
           onClick={() => collapse(!collapsed)}
         >
           {collapsed ? <PanelLeft /> : <PanelLeftClose />}
-        </button>
+        </Button>
         <Avatar row={row} />
         <div>
           <h1>{row.name}</h1>
@@ -522,7 +554,9 @@ function Chart({
               .filter(Boolean)
               .join("   ·   ")}
           </p>
-          <button
+          <Button
+            variant="ghost"
+            data-native-control
             className={"emr-allergy" + (allergies.length ? " listed" : "")}
             onClick={() => choose("AllergyIntolerance")}
           >
@@ -538,9 +572,10 @@ function Chart({
                 .join(", ") || t("기록 미확인", "No confirmed record")}
             </span>
             <ChevronRight />
-          </button>
+          </Button>
         </div>
         <div className="emr-right">
+          {drafts}
           <span>
             {source === "sample"
               ? t("샘플 차트", "Sample chart")
@@ -599,7 +634,12 @@ function Chart({
         {alerts.length > 0 && (
           <div className="emr-alert" role="status">
             {alerts.map((d) => (
-              <button key={d.kind} onClick={() => choose(d.kind)}>
+              <Button
+                variant="ghost"
+                data-native-control
+                key={d.kind}
+                onClick={() => choose(d.kind)}
+              >
                 {labels[d.kind]} ·{" "}
                 {d.query.isError
                   ? d.query.error instanceof Error &&
@@ -612,7 +652,7 @@ function Chart({
                 {d.atLimit
                   ? t(" · 표시 한도 도달", " · display limit reached")
                   : ""}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -662,7 +702,8 @@ function Chart({
               <h2>
                 {tab === "timeline" ? t("진료 이력", "Timeline") : labels[tab]}
               </h2>
-              <input
+              <Input
+                data-native-control
                 type="search"
                 value={phrase}
                 onChange={(e) => filter(e.target.value)}

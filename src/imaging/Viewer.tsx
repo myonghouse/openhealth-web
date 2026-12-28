@@ -65,32 +65,32 @@ export default function Viewer() {
         <Account />
         <div className="iv-header-actions">
           <Archive open={load} files={originals} />
-          <Link to="/anatomy" className="text-teal-300 p-1">
+          <Link to="/anatomy" className="text-foreground p-1">
             {tr("3D 해부학")}
           </Link>
-          <button onClick={() => load()}>
+          <Button variant="ghost" data-native-control onClick={() => load()}>
             <ScanLine />
             {tr("합성 CT")}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             title={tr("합성 X-ray, PET/CT, MRA 열기")}
             onClick={() => load(undefined, undefined, "modalities")}
           >
             {tr("다중 검사 예제")}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             className="ws-folder"
             onClick={() => folder.current?.click()}
             title={tr("폴더 열기")}
           >
             <FolderOpen />
             <span>{tr("폴더")}</span>
-          </button>
+          </Button>
           <Button onClick={() => file.current?.click()}>
             <Files />
             {tr("DICOM · ZIP 열기")}
           </Button>
-          <button
+          <Button variant="ghost" data-native-control
             title={tr("전체 화면")}
             onClick={() =>
               document.fullscreenElement
@@ -99,7 +99,7 @@ export default function Viewer() {
             }
           >
             <Maximize />
-          </button>
+          </Button>
         </div>
         <input
           hidden
@@ -124,9 +124,9 @@ export default function Viewer() {
       {error && (
         <div className="iv-error" role="alert">
           {tr(error)}
-          <button title={tr("닫기")} onClick={() => setError("")}>
+          <Button variant="ghost" data-native-control title={tr("닫기")} onClick={() => setError("")}>
             <X />
-          </button>
+          </Button>
         </div>
       )}
       {study && progress && (

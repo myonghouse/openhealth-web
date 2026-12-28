@@ -1,3 +1,5 @@
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { RangeControl } from "@/imaging/RangeControl";
 import { seriesName } from "@/imaging/seriesName";
 import { tr } from "@/i18n";
@@ -122,10 +124,10 @@ export function Modalities({
         </>
       )}
       <div className="iv-actions">
-        <button onClick={auto} disabled={busy}>
+        <Button variant="ghost" data-native-control onClick={auto} disabled={busy}>
           {tr("자동 창 1–99%")}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" data-native-control
           onClick={() =>
             patch({
               center: meta.window[0],
@@ -137,7 +139,7 @@ export function Modalities({
           }
         >
           {tr("기본 창")}
-        </button>
+        </Button>
       </div>
       {(meta.radiograph || pet || mr || meta.hasLut) && (
         <select
@@ -169,12 +171,12 @@ export function Modalities({
       )}
       {pet && (
         <>
-          <button
+          <Button variant="ghost" data-native-control
             aria-pressed={!!opts.hot}
             onClick={() => patch({ hot: !opts.hot, mask: false })}
           >
             {tr("PET 열 색상")}
-          </button>
+          </Button>
           <p>
             {[meta.unit, tags.DecayCorrection, tags.CorrectedImage]
               .filter(Boolean)
@@ -226,7 +228,7 @@ export function Modalities({
                   <div className="iv-hot-scale" />
                   <div className="iv-hot-values" key={opts.peer}>
                     {(["floor", "ceiling"] as const).map((field, i) => (
-                      <input
+                      <Input data-native-control
                         key={field}
                         type="number"
                         step="any"
@@ -299,7 +301,7 @@ export function Modalities({
             </>
           )}
           {mr && (
-            <button
+            <Button variant="ghost" data-native-control
               onClick={() => {
                 patch({
                   peer: undefined,
@@ -311,7 +313,7 @@ export function Modalities({
               }}
             >
               {tr("MRA 회전 MIP")}
-            </button>
+            </Button>
           )}
         </>
       )}

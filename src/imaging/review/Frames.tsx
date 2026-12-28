@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { imagePoint } from "@openhealth/imaging/dicom";
 import { tr, useLocale } from "@/i18n";
 import { timestamp } from "../workstation/useCine";
@@ -361,13 +362,13 @@ export function Frames(props: Props) {
           </svg>
         </div>
         <div className="rv-zoom">
-          <button
+          <Button variant="ghost" data-native-control
             title={tr("축소")}
             onClick={() => setZoom(Math.max(0.5, zoom / 1.3))}
           >
             <ZoomOut />
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             title={tr("배율 초기화")}
             onClick={() => {
               setZoom(1);
@@ -375,23 +376,23 @@ export function Frames(props: Props) {
             }}
           >
             {Math.round(zoom * 100)}%
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             title={tr("확대")}
             onClick={() => setZoom(Math.min(12, zoom * 1.3))}
           >
             <ZoomIn />
-          </button>
+          </Button>
         </div>
       </div>
       <div className="rv-scroll">
-        <button
+        <Button variant="ghost" data-native-control
           title={title + tr(" 이전")}
           disabled={!index}
           onClick={() => seek(index - 1)}
         >
           <ChevronLeft />
-        </button>
+        </Button>
         <input
           aria-label={title + tr(" 위치")}
           type="range"
@@ -400,20 +401,20 @@ export function Frames(props: Props) {
           value={index + 1}
           onChange={(e) => seek(+e.target.value - 1)}
         />
-        <button
+        <Button variant="ghost" data-native-control
           title={title + tr(" 다음")}
           disabled={index === depth - 1}
           onClick={() => seek(index + 1)}
         >
           <ChevronRight />
-        </button>
+        </Button>
         {meta.cine && timestamp(meta, index) != null && (
           <span>{(timestamp(meta, index)! / 1000).toFixed(2)}s</span>
         )}
       </div>
       <div className="rv-strip">
         {Array.from({ length: count }, (_, k) => first + k).map((i) => (
-          <button
+          <Button variant="ghost" data-native-control
             key={i}
             title={title + " " + (i + 1)}
             aria-pressed={index === i}
@@ -429,7 +430,7 @@ export function Frames(props: Props) {
               <Frame {...frame} index={i} small />
             </div>
             <span>{i + 1}</span>
-          </button>
+          </Button>
         ))}
       </div>
     </section>

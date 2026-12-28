@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   orbit,
   projectionSize,
@@ -364,20 +365,20 @@ function Viewport({
             ? Math.round(camera[0]) + "° / " + Math.round(camera[1]) + "°"
             : index + 1 + " / " + meta.dims[a]}
         </span>
-        <button
+        <Button variant="ghost" data-native-control
           title={tr("원본 해상도 PNG 저장 (주석 제외)")}
           ref={exportButton}
           onClick={exportImage}
         >
           <Camera />
-        </button>
+        </Button>
         {meta.stack && (
-          <button
+          <Button variant="ghost" data-native-control
             title={solo ? tr("분할 보기") : tr("화면 확대")}
             onClick={() => toggle(plane)}
           >
             {solo ? <Minimize /> : <Expand />}
-          </button>
+          </Button>
         )}
       </div>
       <div

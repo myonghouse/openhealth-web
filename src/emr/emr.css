@@ -1,14 +1,13 @@
 .emr {
-  --rule: #16264b17;
-  --muted: #646c7c;
-  --ink: #0765c9;
-  --text: #1d222e;
-  --sheet: #fff;
-  --canvas: #f5f6f9;
-  --hover: #007aff0c;
-  --soft: #838ba81b;
-  --current: #cee4ff;
-  --panel: linear-gradient(152deg, #e4edf9, #edeef5 44%, #e9eff5);
+  --rule: var(--border);
+  --ink: var(--foreground);
+  --text: var(--foreground);
+  --sheet: var(--card);
+  --canvas: var(--background);
+  --hover: var(--accent);
+  --soft: var(--muted);
+  --current: var(--accent);
+  --panel: var(--muted);
   --inset: clamp(16px, 1.8vw, 36px);
   display: grid;
   grid-template-columns: clamp(204px, 14vw, 232px) minmax(0, 1fr);
@@ -55,8 +54,8 @@
   gap: 28px;
 }
 .emr-brand {
-  font-weight: 750;
-  letter-spacing: -0.5px;
+  font-weight: 700;
+  letter-spacing: normal;
   font-size: 17px;
   gap: 9px;
   white-space: nowrap;
@@ -70,12 +69,10 @@
   width: 33px;
   height: 33px;
   padding: 5px;
-  color: white;
-  border-radius: 10px;
-  background: linear-gradient(150deg, #33c1ff, #007af8 55%, #2557db);
-  box-shadow:
-    inset 0 1px 2px #ffffff94,
-    0 2px 4px #004da824;
+  color: var(--foreground);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: none;
 }
 .emr-bar nav {
   display: grid;
@@ -83,17 +80,17 @@
 }
 .emr-bar nav h2 {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--muted-foreground);
   padding: 0 10px 5px;
   font-weight: 600;
 }
 .emr-bar nav :is(a, button) {
   gap: 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   min-height: 38px;
   padding: 7px 10px;
   font-size: 14px;
-  font-weight: 530;
+  font-weight: 500;
 }
 .emr-bar nav svg {
   color: var(--ink);
@@ -104,9 +101,9 @@
   background: var(--soft);
 }
 .emr-bar nav :is([aria-current], [aria-pressed="true"]) {
-  background: #007aff20;
+  background: var(--muted);
   color: var(--ink);
-  font-weight: 680;
+  font-weight: 600;
 }
 .emr-bar nav button:disabled {
   opacity: 0.5;
@@ -122,18 +119,18 @@
 .emr-source {
   color: var(--ink);
   font-size: 12px;
-  font-weight: 630;
+  font-weight: 600;
 }
 .emr-source :is(span, select) {
   display: block;
   padding: 7px 5px;
   background: var(--sheet);
-  border-radius: 9px;
-  box-shadow: 0 1px 3px #00103312;
+  border-radius: var(--radius-md);
+  box-shadow: none;
 }
 .emr .oh-language,
 .emr .oh-logout {
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .emr-layout {
   display: grid;
@@ -158,7 +155,7 @@
   padding: 4px;
   margin: 0;
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 .emr .field select {
   width: 80px;
@@ -192,7 +189,7 @@
   height: 34px;
   font-size: 13px;
   padding: 0 12px;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
 }
 .emr .directory {
   border: none;
@@ -217,7 +214,7 @@
 }
 .emr .patient {
   padding: 11px 10px;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   border: none;
   min-height: 66px;
 }
@@ -239,11 +236,6 @@
 .emr .search .query input {
   background: transparent;
 }
-.emr .search .submit {
-  background: var(--sheet);
-  color: var(--ink);
-  box-shadow: 0 1px 3px #0001;
-}
 .emr .field select {
   width: 70px;
   color: var(--text);
@@ -252,7 +244,7 @@
 .emr .pagination {
   border-color: var(--rule);
   padding-inline: 14px;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .emr .list-head h2 {
   color: var(--text);
@@ -270,7 +262,7 @@
   transition: none;
   gap: 10px;
   min-height: 67px;
-  border-radius: 11px;
+  border-radius: var(--radius-md);
 }
 .emr .patient:hover {
   background: var(--hover);
@@ -291,36 +283,32 @@
 .emr .patient .sex,
 .emr .patient small {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .emr .patient:not([aria-pressed="true"]) > svg {
   visibility: hidden;
 }
 .emr .avatar {
-  --tone: #0286e4;
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--tone), white 25%),
-    var(--tone) 75%
-  );
-  color: white;
+  --tone: var(--muted-foreground);
+  background: var(--muted);
+  color: var(--foreground);
   width: 38px;
   height: 38px;
   font-size: 15px;
-  font-weight: 620;
+  font-weight: 600;
   border-radius: 50%;
 }
 .emr .tone1 {
-  --tone: #007f88;
+  --tone: var(--muted-foreground);
 }
 .emr .tone2 {
-  --tone: #7161f3;
+  --tone: var(--muted-foreground);
 }
 .emr .tone3 {
-  --tone: #f25465;
+  --tone: var(--muted-foreground);
 }
 .emr .tone4 {
-  --tone: #408845;
+  --tone: var(--muted-foreground);
 }
 .emr .directory .rows.scrolling {
   max-height: none;
@@ -349,7 +337,7 @@
 }
 .emr-banner h1 {
   font-size: 23px;
-  letter-spacing: -0.6px;
+  letter-spacing: normal;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -358,7 +346,7 @@
 .emr small,
 .emr-right {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
 .emr-banner p {
@@ -370,22 +358,9 @@
   white-space: nowrap;
   gap: 14px;
 }
-.emr-right button,
-.emr-toggle {
-  border-radius: 50%;
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  color: var(--ink);
-  box-shadow: 0 1px 3px #0001;
-}
 .emr-allergy {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--muted-foreground);
   gap: 5px;
   margin-top: 4px;
   text-align: left;
@@ -396,10 +371,10 @@
   height: 15px;
 }
 .emr-allergy.listed {
-  color: #ac5106;
+  color: var(--destructive);
 }
 .emr-allergy.listed svg:first-child {
-  color: #ea7905;
+  color: var(--destructive);
 }
 .emr-allergy span {
   display: -webkit-box;
@@ -411,7 +386,7 @@
   margin: 0 var(--inset);
   gap: 2px;
   padding: 3px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--soft);
   flex-shrink: 0;
 }
@@ -422,23 +397,21 @@
   width: 0;
   min-width: 0;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 500;
   height: 32px;
   text-align: center;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   gap: 6px;
 }
-.emr-nav button:hover,
-.emr-toggle:hover,
-.emr-right button:hover {
+.emr-nav button:hover {
   background: var(--hover);
 }
 .emr-nav button[aria-pressed="true"],
 .emr-nav:not(:has(button[aria-pressed="true"])) .emr-more {
   background: var(--sheet);
   color: var(--ink);
-  box-shadow: 0 1px 4px #142b4b26;
-  font-weight: 680;
+  box-shadow: none;
+  font-weight: 600;
 }
 .emr-more {
   display: flex;
@@ -492,9 +465,9 @@
 }
 .emr-alert button,
 .emr-page-error {
-  border-radius: 9px;
-  color: #804000;
-  background: #fff1de;
+  border-radius: var(--radius-md);
+  color: var(--destructive);
+  background: color-mix(in oklch, var(--destructive) 10%, var(--background));
   padding: 8px 12px;
 }
 .emr-grid,
@@ -517,12 +490,12 @@
 .emr-profile {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 17px;
-  box-shadow: 0 2px 5px #16294d05;
+  border-radius: var(--radius-xl);
+  box-shadow: none;
   overflow: hidden;
 }
 .emr-metrics button {
-  --metric: #1674df;
+  --metric: var(--foreground);
   display: flex;
   flex-direction: column;
   text-align: left;
@@ -532,40 +505,40 @@
   font-variant-numeric: tabular-nums;
 }
 .emr-metrics .pulse {
-  --metric: #e52b56;
+  --metric: var(--foreground);
 }
 .emr-metrics .pulse svg:first-child {
   fill: currentColor;
 }
 .emr-metrics .temperature {
-  --metric: #7052df;
+  --metric: var(--foreground);
 }
 .emr-metrics .weight {
-  --metric: #00817b;
+  --metric: var(--foreground);
 }
 .emr-metrics button > span {
   width: 100%;
   gap: 7px;
   font-size: 15px;
-  font-weight: 660;
+  font-weight: 600;
   color: var(--metric);
 }
 .emr-metrics button > span svg:last-child {
   margin-left: auto;
-  color: var(--muted);
+  color: var(--muted-foreground);
   width: 15px;
 }
 .emr-metrics strong {
   font-size: clamp(22px, 2.15vw, 34px);
   line-height: 1.25;
-  letter-spacing: -0.6px;
-  font-weight: 690;
+  letter-spacing: normal;
+  font-weight: 600;
 }
 .emr-metrics em {
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted);
+  letter-spacing: normal;
+  color: var(--muted-foreground);
   font-style: normal;
 }
 .emr .emr-trend {
@@ -584,12 +557,12 @@
   padding: 16px 18px 6px;
   width: 100%;
   font-size: 17px;
-  font-weight: 690;
+  font-weight: 600;
 }
 .emr-card h3 span {
   color: var(--ink);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   gap: 2px;
 }
 .emr-card h3 svg {
@@ -623,7 +596,7 @@
   overflow-wrap: anywhere;
 }
 .emr-event b {
-  font-weight: 610;
+  font-weight: 600;
   font-size: 14px;
   line-height: 1.4;
 }
@@ -632,33 +605,33 @@
   margin-top: 2px;
 }
 .emr-event > svg {
-  color: var(--muted);
+  color: var(--muted-foreground);
   width: 14px;
 }
 .emr-symbol {
   display: grid;
   place-items: center;
-  border-radius: 11px;
+  border-radius: var(--radius-md);
   width: 36px;
   height: 36px;
   color: var(--ink);
   background: color-mix(in srgb, currentColor 11%, transparent);
 }
 .emr-symbol.Encounter {
-  color: #008984;
+  color: var(--foreground);
 }
 .emr-symbol.Observation,
 .emr-symbol.AllergyIntolerance {
-  color: #e05235;
+  color: var(--foreground);
 }
 .emr-symbol.MedicationRequest {
-  color: #7554e8;
+  color: var(--foreground);
 }
 .emr-symbol.DiagnosticReport {
-  color: #ae6626;
+  color: var(--foreground);
 }
 .emr-symbol.ServiceRequest {
-  color: #b9439a;
+  color: var(--foreground);
 }
 .emr-muted {
   padding: 22px 18px;
@@ -675,7 +648,7 @@
   padding: 8px 12px;
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   max-width: 58%;
 }
 .emr-filter a {
@@ -687,7 +660,7 @@
   align-items: center;
   min-height: 64px;
   padding: 12px;
-  color: var(--muted);
+  color: var(--muted-foreground);
   text-align: center;
 }
 
@@ -704,7 +677,7 @@
   gap: 14px;
   min-height: 215px;
   flex: 1;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .emr-json pre {
   font: 12px/1.65 monospace;
@@ -712,67 +685,15 @@
   max-height: 55dvh;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: #f5f8fa;
+  background: var(--muted);
   padding: 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .emr-profile {
   padding: 0;
 }
-@media (prefers-color-scheme: dark) {
-  .emr {
-    color-scheme: dark;
-    --canvas: #141518;
-    --sheet: #23252a;
-    --panel: linear-gradient(135deg, #222a38, #1c2028 48%, #202329);
-    --ink: #71b8ff;
-    --muted: #a7adba;
-    --text: #f7f8fc;
-    --soft: #9ca9c51f;
-    --rule: #b6cada22;
-    --current: #1d4169;
-    --hover: #bbddff0c;
-  }
-  .emr-allergy.listed {
-    color: #f9b66f;
-  }
-  .emr .emr-metrics .temperature,
-  .emr .emr-symbol.MedicationRequest {
-    --metric: #ae99ff;
-    color: var(--metric);
-  }
-  .emr .emr-metrics .weight,
-  .emr .emr-symbol.Encounter {
-    --metric: #4dd5cb;
-    color: var(--metric);
-  }
-  .emr .emr-metrics .pulse {
-    --metric: #ff6288;
-  }
-  .emr .emr-metrics button strong {
-    color: var(--text);
-  }
-  .emr .emr-metrics .reading {
-    --metric: var(--ink);
-  }
-  .emr .emr-symbol.DiagnosticReport {
-    color: #fcae6a;
-  }
-  .emr .emr-symbol.ServiceRequest {
-    color: #f078da;
-  }
-  .emr .query input::placeholder {
-    color: var(--muted);
-  }
-  .emr .pagination button,
-  .emr .list-head button {
-    color: var(--muted);
-  }
-  .emr .emr-back {
-    color: var(--ink);
-  }
-}
+
 @media (min-width: 811px) {
   .emr.is-wide .emr-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -992,7 +913,7 @@
   .emr-metrics button {
     padding: 10px 9px;
     gap: 5px;
-    border-radius: 13px;
+    border-radius: var(--radius-md);
   }
   .emr-metrics button > span {
     font-size: 12px;
@@ -1114,10 +1035,6 @@
 .emr-profile .hero {
   padding: 16px;
 }
-.emr-profile .wave {
-  width: 52%;
-  height: 100%;
-}
 .emr-profile .hero > .avatar {
   width: 44px;
   height: 44px;
@@ -1130,8 +1047,8 @@
   display: grid;
   gap: 3px;
   padding: 14px 16px;
-  border-radius: 12px;
-  background: #818da814;
+  border-radius: var(--radius-md);
+  background: var(--muted);
   font-size: 13px;
 }
 .emr-reading strong {
@@ -1142,7 +1059,7 @@
 }
 .emr-history summary {
   cursor: pointer;
-  font-weight: 640;
+  font-weight: 600;
 }
 .emr-history > div {
   margin-top: 8px;
@@ -1155,47 +1072,9 @@
   gap: 12px;
   justify-content: space-between;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .emr-history button:hover,
 .emr-history button[aria-pressed="true"] {
-  background: #188aff24;
-}
-@media (prefers-color-scheme: dark) {
-  .emr-dialog {
-    background: #23252a;
-    color: #f7f8fc;
-    border-color: #454850;
-    color-scheme: dark;
-  }
-  .emr-dialog p,
-  .emr-profile
-    :is(
-      .detail-footer,
-      .resource-id,
-      .muted,
-      .attributes dt,
-      .identifiers small,
-      .profile-tabs [role="tab"]
-    ) {
-    color: #b4bfcd;
-  }
-  .emr-dialog .emr-json pre {
-    background: #191b21;
-  }
-  .emr-profile .hero {
-    background: #203345;
-  }
-  .emr-profile .profile-tabs [role="tab"][data-state="active"] {
-    color: var(--ink);
-  }
-  .emr-profile
-    :is(
-      .detail-footer,
-      .profile-tabs [role="tablist"],
-      .attributes,
-      .identifiers > div
-    ) {
-    border-color: var(--rule);
-  }
+  background: var(--muted);
 }

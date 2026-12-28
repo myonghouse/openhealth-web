@@ -1,3 +1,5 @@
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { allowed } from "@/auth/session";
 import { tr } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
@@ -63,10 +65,10 @@ export default function Archive({
   }
   return (
     <>
-      <button onClick={() => dialog.current?.showModal()}>
+      <Button variant="ghost" data-native-control onClick={() => dialog.current?.showModal()}>
         <Database />
         {append ? tr("PACS 추가") : "PACS"}
-      </button>
+      </Button>
       <dialog
         className="iv-archive"
         ref={dialog}
@@ -80,9 +82,9 @@ export default function Archive({
       >
         <h2>
           DICOMweb · PACS
-          <button title={tr("닫기")} onClick={() => dialog.current?.close()}>
+          <Button variant="ghost" data-native-control title={tr("닫기")} onClick={() => dialog.current?.close()}>
             <X />
-          </button>
+          </Button>
         </h2>
         <form
           onSubmit={(e) => {
@@ -90,16 +92,16 @@ export default function Archive({
             list();
           }}
         >
-          <input
+          <Input data-native-control
             placeholder={tr("Study Instance UID (선택)")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <button disabled={busy || !allowed("pacs")}>{tr("검사 조회")}</button>
+          <Button variant="ghost" data-native-control disabled={busy || !allowed("pacs")}>{tr("검사 조회")}</Button>
         </form>
         <p role="status">{status}</p>
         {rows.map((r) => (
-          <button
+          <Button variant="ghost" data-native-control
             disabled={busy}
             className="iv-remote"
             key={r.uid}
@@ -120,7 +122,7 @@ export default function Archive({
             }
           >
             {r.info} · {r.uid}
-          </button>
+          </Button>
         ))}
         {!append && (
           <>
@@ -131,7 +133,7 @@ export default function Archive({
                 "현재 연 로컬 DICOM 원본 전체를 연결된 PACS에 전송합니다. 환자 정보가 포함될 수 있습니다. 합성 영상과 ZIP은 제외됩니다.",
               )}
             </p>
-            <button
+            <Button variant="ghost" data-native-control
               disabled={!files.length || busy || !allowed("store")}
               onClick={() => {
                 if (
@@ -153,7 +155,7 @@ export default function Archive({
                 "{count}",
                 String(files.length),
               )}
-            </button>
+            </Button>
           </>
         )}{" "}
       </dialog>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   cameraPresets,
   orbit,
@@ -42,23 +43,23 @@ export function CameraControls({
       <h2>
         <Box />
         {tr("3D 시점")}
-        <button
+        <Button variant="ghost" data-native-control
           aria-pressed={spin}
           title={tr("자동 회전")}
           onClick={() => setSpin(!spin)}
         >
           <RotateCw />
-        </button>
+        </Button>
       </h2>
       <div className="iv-views">
         {(Object.keys(labels) as (keyof typeof labels)[]).map((id) => (
-          <button
+          <Button variant="ghost" data-native-control
             key={id}
             aria-pressed={matches(cameraPresets[id])}
             onClick={() => rotate(cameraPresets[id])}
           >
             {tr(labels[id])}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="ws-quality">
@@ -81,7 +82,7 @@ export function CameraControls({
             ))}
           </select>
         </label>
-        <button
+        <Button variant="ghost" data-native-control
           disabled={angles.some(matches) || angles.length >= 8}
           onClick={() =>
             configure({ ...settings, angles: [...angles, orbit(camera, 0)] })
@@ -90,18 +91,18 @@ export function CameraControls({
         >
           <BookmarkPlus />
           {tr("시점 저장")}
-        </button>
+        </Button>
       </div>
       {angles.map(([yaw, pitch], i) => (
         <div className="ws-angle" key={yaw + "," + pitch}>
-          <button
+          <Button variant="ghost" data-native-control
             aria-pressed={matches(angles[i])}
             onClick={() => rotate(angles[i])}
           >
             {tr("저장한 시점")} {i + 1} · {Math.round(yaw)}° /{" "}
             {Math.round(pitch)}°
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" data-native-control
             aria-label={tr("시점 삭제") + " " + (i + 1)}
             onClick={() =>
               configure({
@@ -111,7 +112,7 @@ export function CameraControls({
             }
           >
             <X />
-          </button>
+          </Button>
         </div>
       ))}
     </>

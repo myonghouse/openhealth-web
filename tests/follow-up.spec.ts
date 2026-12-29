@@ -1149,3 +1149,33 @@ test("39 facility follow-ups reject scope, state, count and snapshot drift", () 
     assignedPage(f, { ...last, todayCount: 100, overdueCount: 1 }, next),
   ).toThrow();
 });
+
+test("appointment choices can continue without a previous appointment", () => {
+  const patientId = "self";
+  const reply = create(MyAppointmentsSchema, {
+    patientId,
+    page: { number: 1, snapshotId: "choices", nextToken: "more" },
+    offers: [
+      {
+        patientId,
+        action: 1,
+        offerId: "offer",
+        slotId: "slot",
+        slotVersion: 1,
+        clinic: "clinic",
+        service: "visit",
+        startsAt: "2026-01-01T00:00:00Z",
+        endsAt: "2026-01-01T00:10:00Z",
+      },
+    ],
+  });
+  const next = appointmentPage(reply).links?.next;
+  expect(next?.number).toBe(2);
+  expect(() => appointmentPage({ ...reply, offers: [] })).toThrow();
+  const last = create(MyAppointmentsSchema, {
+    patientId,
+    offers: reply.offers,
+    page: { number: 2, snapshotId: "choices", previousToken: "back" },
+  });
+  expect(appointmentPage(last, next).links?.previous?.number).toBe(1);
+});

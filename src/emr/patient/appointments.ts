@@ -20,7 +20,13 @@ const states = [
 
 export function appointmentPage(reply: MyAppointments, target?: PageTarget) {
   const { appointments } = reply;
-  const links = selfPage(reply, appointments, (r) => r.appointmentId, target);
+  const links = selfPage(
+    reply,
+    appointments,
+    (r) => r.appointmentId,
+    target,
+    reply.offers.length > 0,
+  );
   for (const row of appointments)
     check(
       row.version &&

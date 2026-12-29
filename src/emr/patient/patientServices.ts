@@ -27,9 +27,11 @@ export function selfPage<T extends { patientId: string }>(
   rows: T[],
   key: (r: T) => string,
   target?: PageTarget,
+  hasChoices = false,
 ) {
   check(reply.page && reply.patientId.trim());
-  const links = pageLinks(reply.patientId, rows.length, reply.page, target);
+  const count = rows.length || (hasChoices ? 1 : 0);
+  const links = pageLinks(reply.patientId, count, reply.page, target);
   owned(reply.patientId, rows);
   unique(rows, key);
   return links;

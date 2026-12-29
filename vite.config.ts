@@ -4,10 +4,15 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig(({ mode }) => {
-  const { FHIR_PROXY, DICOMWEB_PROXY } = loadEnv(mode, process.cwd(), [
-    "FHIR_",
-    "DICOMWEB_",
-  ]);
+  const { FHIR_PROXY, DICOMWEB_PROXY, EMR_PROXY } = loadEnv(
+    mode,
+    process.cwd(),
+    ["FHIR_", "EMR_", "DICOMWEB_"],
+  );
+  const records = {
+    target: EMR_PROXY || "http://127.0.0.1:8087",
+    changeOrigin: true,
+  };
   return {
     publicDir: "imaging/public",
     plugins: [react(), tailwindcss()],
@@ -27,11 +32,15 @@ export default defineConfig(({ mode }) => {
         ],
       },
       proxy: {
-        ...(DICOMWEB_PROXY
-          ? { "/dicom-web": { target: DICOMWEB_PROXY, changeOrigin: true } }
-          : {}),
+        "/dicom-web": DICOMWEB_PROXY
+          ? { target: DICOMWEB_PROXY, changeOrigin: true }
+          : records,
+        "/api/ai/": records,
+        "/api/measurements/": records,
+        "/api/emr/v1/": records,
+        "^/api/(summary|stats|history|codes)(?:/|\\?|$)": records,
         "/api/fhir": {
-          target: FHIR_PROXY || "http://127.0.0.1:8080",
+          target: FHIR_PROXY || EMR_PROXY || "http://127.0.0.1:8087",
           changeOrigin: true,
         },
       },

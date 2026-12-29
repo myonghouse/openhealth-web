@@ -4,6 +4,8 @@
   "version": "0.3.1",
   "type": "module",
   "scripts": {
+    "grpc:check": "python3 ../openhealth-grpc/check.py --client web",
+    "grpc:generate": "python3 ../openhealth-grpc/check.py --client web --write",
     "wasm": "npm run wasm:patients && npm run wasm:imaging",
     "dev": "npm run build:imaging && npm run wasm && vite",
     "test:imaging": "npm run build:imaging && node --test imaging/sdk/test/*.test.mjs",

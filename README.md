@@ -36,7 +36,7 @@ npm ci
 npm run demo
 ```
 
-The demo starts with 18 fictional records. The source menu changes between sample data and the server and discards the previous worker. Use `npm run dev` to start directly in API mode. Vite proxies `/api/fhir` to `http://127.0.0.1:8080` by default. For another local port run `FHIR_PROXY=http://127.0.0.1:9000 npm run dev`. The API server is a separate service.
+The demo starts with 18 fictional records. The source menu changes between sample data and the server and discards the previous worker. Use `npm run dev` to start directly in API mode. Vite forwards FHIR, EMR, measurements and DICOMweb to the sibling `openhealth-app-api` at `http://127.0.0.1:8087` by default. Set `EMR_PROXY` for a different API origin. The API requires an authorized bearer token from the browser or a trusted gateway. For a separate FHIR server run `FHIR_PROXY=http://127.0.0.1:9000 npm run dev`. The API server is a separate service.
 
 | Action | HTTP request |
 | --- | --- |

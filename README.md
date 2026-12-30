@@ -1,6 +1,6 @@
 # OpenHealth Web
 
-[![Build](https://github.com/myonghouse/openhealth-web/actions/workflows/build.yml/badge.svg)](https://github.com/myonghouse/openhealth-web/actions/workflows/build.yml)
+[![Build](https://github.com/openhealth-fhir/openhealth-web/actions/workflows/build.yml/badge.svg)](https://github.com/openhealth-fhir/openhealth-web/actions/workflows/build.yml)
 
 A Korean and English React and TypeScript client for OpenHealth EMR, FHIR R4 and local medical imaging. It uses shadcn/ui, Tailwind CSS and a Rust patient index shared by WebAssembly and Swift. [Desktop preview](docs/desktop.png) · [Mobile preview](docs/mobile.png)
 
@@ -8,7 +8,7 @@ A Korean and English React and TypeScript client for OpenHealth EMR, FHIR R4 and
 
 ## OpenHealth EMR
 
-[Open the synthetic demo](https://myonghouse.github.io/openhealth-web/) · [Chart and FHIR contract](docs/emr.md) · [Dark mode](docs/emr-dark.png) · [Mobile preview](docs/emr-mobile.png)
+[Open the synthetic demo](https://openhealth-fhir.github.io/openhealth-web/) · [Chart and FHIR contract](docs/emr.md) · [Dark mode](docs/emr-dark.png) · [Mobile preview](docs/emr-mobile.png)
 
 Open `/#emr` for a read-only patient chart, measurement trends, allergy history, orders, reports and a searchable timeline. The public demo uses fictional records only. The API build uses the configured session.
 
@@ -16,10 +16,10 @@ Open `/#emr` for a read-only patient chart, measurement trends, allergy history,
 
 ## Get the source
 
-The [imaging repository](https://github.com/myonghouse/openhealth-lib-imaging) is pinned at `imaging/`. It supplies the Rust engine, atlas, Apple bindings and the local npm dependency `@openhealth/imaging`.
+The [imaging repository](https://github.com/openhealth-fhir/openhealth-lib-imaging) is pinned at `imaging/`. It supplies the Rust engine, atlas, Apple bindings and the local npm dependency `@openhealth/imaging`.
 
 ```sh
-git clone --recurse-submodules https://github.com/myonghouse/openhealth-web.git
+git clone --recurse-submodules https://github.com/openhealth-fhir/openhealth-web.git
 cd openhealth-web
 ```
 
@@ -48,7 +48,7 @@ The UI opens with the first search result. Selecting a row requests its current 
 
 ## Medical imaging
 
-The [imaging library](https://github.com/myonghouse/openhealth-lib-imaging/blob/main/sdk/README.md) exposes reusable DICOM presentation, WebGL anatomy and [offline CT analysis exchange](https://github.com/myonghouse/openhealth-lib-imaging/blob/main/sdk/OHAI.md) modules. Run `npm run test:imaging` to build and test them independently.
+The [imaging library](https://github.com/openhealth-fhir/openhealth-lib-imaging/blob/main/sdk/README.md) exposes reusable DICOM presentation, WebGL anatomy and [offline CT analysis exchange](https://github.com/openhealth-fhir/openhealth-lib-imaging/blob/main/sdk/OHAI.md) modules. Run `npm run test:imaging` to build and test them independently.
 
 Open **의료 영상** or visit `/#imaging` directly. The [DICOM workstation](docs/imaging.md) starts with a synthetic thorax. Its separate Rust engine runs in a dedicated Web Worker and in the Apple package through `ImagingSession`. Local viewing works offline after asset loading. Use the PACS panel for an optional same-origin DICOMweb service. Open **3D 해부학** or `/#anatomy` for the [skeletal and muscular atlas](docs/anatomy.png). [Viewer preview](docs/imaging.png)
 
@@ -74,9 +74,9 @@ For deployment, serve `dist/` from `npm run build` over HTTPS with `.wasm` serve
 
 ## Build artifacts
 
-[GitHub Actions](https://github.com/myonghouse/openhealth-web/actions/workflows/build.yml) builds the web client, Rust WASM modules, imaging SDK and Swift package on pushes to main and pull requests. Successful jobs retain downloadable artifacts for 14 days. Extract the Apple artifact with its directory layout intact.
+[GitHub Actions](https://github.com/openhealth-fhir/openhealth-web/actions/workflows/build.yml) builds the web client, Rust WASM modules, imaging SDK and Swift package on pushes to main and pull requests. Successful jobs retain downloadable artifacts for 14 days. Extract the Apple artifact with its directory layout intact.
 
-The [Z-Anatomy reference model and rendered illustrations](https://github.com/myonghouse/openhealth-lib-imaging/blob/main/public/atlas/NOTICE.txt) are distributed under CC BY-SA 4.0. The optional clinical model weights are excluded.
+The [Z-Anatomy reference model and rendered illustrations](https://github.com/openhealth-fhir/openhealth-lib-imaging/blob/main/public/atlas/NOTICE.txt) are distributed under CC BY-SA 4.0. The optional clinical model weights are excluded.
 
 ## Native integration
 
